@@ -29,6 +29,7 @@ export constexpr auto UGCT_DROPLISTHIDEBUTTON = 0x200;
 export constexpr auto UGCT_DROPLIST_DBLCLICK_STARTDROP = 0x400;
 export constexpr auto UGCT_CHECKBOX = 2;
 export constexpr auto UGCT_PROGRESS = 4;
+export constexpr auto UGCT_BUTTON = 5;
 export constexpr auto UGCT_CHECKBOXFLAT = 0;
 export constexpr auto UGCT_CHECKBOXCROSS = 0;
 
@@ -272,5 +273,9 @@ public:
 	virtual void ListBoxCheckBoxChecked(int col, int row, ListBoxExItem* pItem) {}
 
 	virtual BOOL GetHintForCell(int col, long row, TOOLTIP_SETTINGS& ttSettings) { return FALSE; }
+
+	// Called when button in UGCT_BUTTON type cell was clicked.
+	// param = the value from SetParam call.
+	virtual void ButtonClickedNotify(int col, long row, long param) {}
 };
 

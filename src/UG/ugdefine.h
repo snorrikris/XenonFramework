@@ -164,6 +164,8 @@
 //Progress cell type.
 #define UGCT_PROGRESS		4	// index to m_cellTypeList
 
+#define UGCT_BUTTON			5
+
 //SpinButton CellType/CellTypeEx Values
 //Spinbutton OnCellType notifications
 #define UGCT_SPINBUTTONUP	16

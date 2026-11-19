@@ -205,6 +205,9 @@ public:
 	virtual int GetTopHdgRowHeight(int rowIdx) const = 0;	//m_topHdgHeights
 	virtual void SetTopHdgRowHeight(int rowIdx, int cy) = 0;
 	virtual int IsSelected(int col, long row, int* block = nullptr) const = 0;
+	virtual bool SetMouseOverCell(int col, long row) = 0;
+	virtual int GetMouseOverCol() const = 0;
+	virtual long GetMouseOverRow() const = 0;
 #pragma endregion GettersSetters
 };
 

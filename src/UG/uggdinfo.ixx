@@ -279,6 +279,7 @@ public:
 	int		m_defColWidth;
 	int		m_rightCol;
 	int		m_dragCol;
+	int		m_mouseOverCol = -100;
 
 	UGCOLINFO* m_colInfo;
 
@@ -294,6 +295,7 @@ public:
 	int		m_uniformRowHeightFlag;	//true or false
 	long	m_bottomRow;
 	long	m_dragRow;
+	long	m_mouseOverRow = -100;
 
 	//headings
 	int		m_numberTopHdgRows;
@@ -1017,5 +1019,19 @@ public:
 	{
 		return m_multiSelect->IsSelected(col, row, block);
 	}
+
+	// Retruns true if mouse over cell changed.
+	virtual bool SetMouseOverCell(int col, long row) override
+	{
+		bool isChanged = m_mouseOverCol != col || m_mouseOverRow != row;
+		if (isChanged)
+		{
+			m_mouseOverCol = col;
+			m_mouseOverRow = row;
+		}
+		return isChanged;
+	}
+	virtual int GetMouseOverCol() const override { return m_mouseOverCol; }
+	virtual long GetMouseOverRow() const override { return m_mouseOverRow; }
 #pragma endregion GettersSetters
 };

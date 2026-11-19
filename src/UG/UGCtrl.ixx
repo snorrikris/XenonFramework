@@ -41,6 +41,7 @@ import Xe.UGUrlBtnType;
 import Xe.UGSortArrowType;
 import Xe.UGDropListType;
 import Xe.UGCheckBoxType;
+import Xe.UGButtonType;
 import Xe.UGProgressType;
 import Xe.UGMultiSelect;
 import Xe.UGVScrol;
@@ -160,6 +161,7 @@ public:
 	CUGCellType			m_normalCellType;
 	std::unique_ptr<CUGDropListType> m_dropListType;
 	CUGCheckBoxType		m_checkBoxType;
+	CUGButtonType		m_buttonType;
 	CUGArrowType		m_arrowType;
 	CUGProgressType		m_progressType;
 
@@ -469,6 +471,7 @@ protected:
 		AddCellType(&m_checkBoxType);
 		AddCellType(&m_arrowType);
 		AddCellType(&m_progressType);
+		AddCellType(&m_buttonType);
 
 		//add a NULL datasource to the beginning of the
 		//data source list, since index 0 is not used
@@ -631,16 +634,20 @@ AdjustComponentSizes
 void AdjustComponentSizes()
 {
 	int loop;
-	RECT rect;
+	CRect rect;
 	int vScrollWidth = m_GI->m_vScrollWidth;
 	int hScrollHeight = m_GI->m_hScrollHeight;
 	int origTabWidth = m_GI->m_tabWidth;
 
 	GetClientRect(&rect);
+	if (m_control_has_border)
+	{
+		rect.DeflateRect(1, 1);
+	}
 
 	// calculate the width and height of the grid area
-	int maxWidth = rect.right - m_GI->m_sideHdgWidth;
-	int maxHeight = rect.bottom - m_GI->m_topHdgHeight;
+	int maxWidth = rect.Width() - m_GI->m_sideHdgWidth;
+	int maxHeight = rect.Height() - m_GI->m_topHdgHeight;
 	int width = 0, height = 0;
 	// calculate the width, and stop as soon as the width
 	// exceeds the grid window rect
@@ -693,47 +700,47 @@ void AdjustComponentSizes()
 
 	//setup the vScroll Rect
 	m_GI->m_vScrollRect.left = rect.right - m_GI->m_vScrollWidth;
-	m_GI->m_vScrollRect.top = 0;
+	m_GI->m_vScrollRect.top = rect.top;
 	m_GI->m_vScrollRect.right = rect.right;
 	m_GI->m_vScrollRect.bottom = rect.bottom - m_GI->m_hScrollHeight;
 
 	//setup the hScroll Rect
-	m_GI->m_hScrollRect.left = m_GI->m_tabWidth;
+	m_GI->m_hScrollRect.left = rect.left + m_GI->m_tabWidth;
 	m_GI->m_hScrollRect.top = rect.bottom - m_GI->m_hScrollHeight;
 	m_GI->m_hScrollRect.right = rect.right - m_GI->m_vScrollWidth;
 	m_GI->m_hScrollRect.bottom = rect.bottom;
 
 	//setup the tabRect
-	m_GI->m_tabRect.left = 0;
+	m_GI->m_tabRect.left = rect.left;
 	m_GI->m_tabRect.top = rect.bottom - m_GI->m_hScrollHeight;
-	m_GI->m_tabRect.right = m_GI->m_tabWidth;
+	m_GI->m_tabRect.right = m_GI->m_tabRect.left + m_GI->m_tabWidth;
 	m_GI->m_tabRect.bottom = rect.bottom;
 
 	//setup the topHeadingRect
 	m_GI->m_topHdgRect.left = m_GI->m_sideHdgWidth;
-	m_GI->m_topHdgRect.top = 0;
+	m_GI->m_topHdgRect.top = rect.top;
 	m_GI->m_topHdgRect.right = rect.right - m_GI->m_vScrollWidth;
-	m_GI->m_topHdgRect.bottom = m_GI->m_topHdgHeight;
+	m_GI->m_topHdgRect.bottom = m_GI->m_topHdgRect.top + m_GI->m_topHdgHeight;
 
 	//setup the side headingRect
-	m_GI->m_sideHdgRect.left = 0;
-	m_GI->m_sideHdgRect.top = m_GI->m_topHdgHeight;
-	m_GI->m_sideHdgRect.right = m_GI->m_sideHdgWidth;
+	m_GI->m_sideHdgRect.left = rect.left;
+	m_GI->m_sideHdgRect.top = m_GI->m_topHdgRect.bottom;
+	m_GI->m_sideHdgRect.right = m_GI->m_sideHdgRect.left + m_GI->m_sideHdgWidth;
 	m_GI->m_sideHdgRect.bottom = rect.bottom - m_GI->m_hScrollHeight;
 
 	//setup the corner buttonRect
-	m_GI->m_cnrBtnRect.left = 0;
-	m_GI->m_cnrBtnRect.top = 0;
-	m_GI->m_cnrBtnRect.right = m_GI->m_sideHdgWidth;
-	m_GI->m_cnrBtnRect.bottom = m_GI->m_topHdgHeight;
+	m_GI->m_cnrBtnRect.left = rect.left;
+	m_GI->m_cnrBtnRect.top = rect.top;
+	m_GI->m_cnrBtnRect.right = m_GI->m_cnrBtnRect.left + m_GI->m_sideHdgWidth;
+	m_GI->m_cnrBtnRect.bottom = m_GI->m_topHdgRect.bottom;
 
 	//setup the GridRect
-	m_GI->m_gridRect.left = m_GI->m_sideHdgWidth;
-	m_GI->m_gridRect.top = m_GI->m_topHdgHeight;
+	m_GI->m_gridRect.left = m_GI->m_sideHdgRect.right;
+	m_GI->m_gridRect.top = m_GI->m_topHdgRect.bottom;
 	m_GI->m_gridRect.right = m_GI->m_topHdgRect.right;
 	m_GI->m_gridRect.bottom = m_GI->m_sideHdgRect.bottom;
-	m_GI->m_gridWidth = m_GI->m_gridRect.right - m_GI->m_gridRect.left;
-	m_GI->m_gridHeight = m_GI->m_gridRect.bottom - m_GI->m_gridRect.top;
+	m_GI->m_gridWidth = m_GI->m_gridRect.Width();
+	m_GI->m_gridHeight = m_GI->m_gridRect.Height();
 
 	//call the nofity function
 	OnAdjustComponentSizes(&m_GI->m_gridRect, &m_GI->m_topHdgRect,
@@ -1252,6 +1259,10 @@ virtual void _PaintF(ID2D1RenderTarget* pRT, D2D1_RECT_F rcClient) override
 		pRT->FillRectangle(RectFfromRect(rect), GetBrush(CID::GrdBRcorner));
 		// draw remainder of the grid window
 		//AdjustComponentSizes();
+	}
+	if (m_control_has_border)
+	{
+		pRT->DrawRectangle(rcClient, GetBrush(CID::CtrlBorderThin));
 	}
 }
 
@@ -7903,6 +7914,8 @@ int OnCellTypeNotify(long ID,int col,long row,long msg,long long param){
 		return OnCheckbox(ID, col, row, msg, param);
 	case UGCT_DROPLIST:
 		return OnDropList(ID, col, row, msg, param);
+	case UGCT_BUTTON:
+		return OnButton(ID, col, row, msg, param);
 	}
 	//if( ID == m_nUrlBtnCell_index )
 	//	return OnUrlButton( ID, col, row, msg, param );
@@ -7956,6 +7969,20 @@ int OnCheckbox(long ID, int col, long row, long msg, long long param)
 	}
 	if (pDSrc) { pDSrc->SetGridEditInProgressFlag(FALSE); }
 	return result;
+}
+
+int OnButton(long ID, int col, long row, long msg, long long param)
+{
+	CXeGridDataSource* pDSrc = GetDataSource();
+	XeASSERT(pDSrc);
+
+	CUGCell cell;
+	GetCell(col, row, &cell);
+	if (msg == UGCT_BUTTON && pDSrc)
+	{
+		pDSrc->ButtonClickedNotify(col, row, cell.GetParam());
+	}
+	return TRUE;
 }
 
 int OnDropList(long ID, int col, long row, long msg, long long param)

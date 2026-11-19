@@ -1245,10 +1245,19 @@ protected:
 		//check to see if the mouse is over a cell
 		if (m_GI->GetCellFromPointColRow(point.x, point.y, &col, &row) == UG_SUCCESS)
 		{
+			int lastMouseOverCol = m_GI->GetMouseOverCol();
+			long lastMouseOverRow = m_GI->GetMouseOverRow();
+			bool isMouseOverCellChanged = m_GI->SetMouseOverCell(col, row);
+
 			//send a notification to the cell type
 			BOOL processed = m_GI->GetCellTypeColRow(col, row)->OnMouseMove(col, row, &point, nFlags);
 			//send a notification to the main grid class
 			m_GI->OnMouseMove(col, row, &point, nFlags, processed);
+
+			if (isMouseOverCellChanged)
+			{
+				RedrawCell(lastMouseOverCol, lastMouseOverRow);
+			}
 		}
 
 		//#pragma NOTE("This functionality disabled because of drag and drop")
@@ -1528,7 +1537,15 @@ protected:
 		{
 			_HideTooltip();
 		}
-		return CXeD2DWndBase::_OnMouseLeave(wparam, lparam);
+		LRESULT result = CXeD2DWndBase::_OnMouseLeave(wparam, lparam);
+		int lastMouseOverCol = m_GI->GetMouseOverCol();
+		long lastMouseOverRow = m_GI->GetMouseOverRow();
+		m_GI->SetMouseOverCell(-100, -100);
+		if (lastMouseOverCol >= 0 && lastMouseOverRow >= 0)
+		{
+			RedrawCell(lastMouseOverCol, lastMouseOverRow);
+		}
+		return result;
 	}
 
 	/***************************************************

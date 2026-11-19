@@ -191,9 +191,9 @@ public:
 		_DrawButton(pRT, m_rr.Get(rect_key), txt, isAct, isEna);
 	}
 	void _DrawButton(ID2D1RenderTarget* pRT, const D2D1_ROUNDED_RECT& btn_rect, const std::wstring& txt,
-		bool isAct, bool isEna = true, bool isDown = false)
+		bool isAct, bool isEna = true, bool isDown = false, bool isHovering = false)
 	{
-		CID bgCID = isDown ? CID::CtrlTxt : CID::CtrlBg;
+		CID bgCID = isDown ? CID::CtrlTxt : isHovering ? CID::CtrlBtnHotBg : CID::CtrlBg;
 		CID fgCID = isDown ? CID::CtrlBg : isEna ? CID::CtrlTxt : CID::CtrlBtnBorder;
 		pRT->FillRoundedRectangle(btn_rect, GetBrush(bgCID));
 		ID2D1SolidColorBrush* pBrdBrsh = GetBrush(isAct ? CID::CtrlBtnDefBorder : CID::CtrlBtnBorder);

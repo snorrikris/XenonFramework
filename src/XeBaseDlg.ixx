@@ -875,9 +875,12 @@ protected:
 		EndDialog(IDCANCEL);
 	}
 
+	// Note - when dialog is modeless - and Close button clicked - the EndDialog method is NOT called.
 	void EndDialog(int nResult)
 	{
 		XeASSERT(::IsWindow(Hwnd()));
+
+		_OnDialogClosing();
 
 		m_dlg_result = nResult;
 		m_isDialogEnded = true;
@@ -886,6 +889,9 @@ protected:
 			::DestroyWindow(Hwnd());
 		}
 	}
+
+	// Called before dialog window is destroyed.
+	virtual void _OnDialogClosing() {}
 #pragma endregion DialogManagement
 
 #pragma region Helpers
@@ -1436,9 +1442,16 @@ protected:
 
 	virtual LRESULT _OnSysCommand(WPARAM wParam, LPARAM lParam) override
 	{
-		if (wParam == SC_CLOSE && !m_isModelessDialog)
+		if (wParam == SC_CLOSE)
 		{
-			EndDialog(IDCANCEL);
+			if (m_isModelessDialog)
+			{
+				_OnDialogClosing();
+			}
+			else
+			{
+				EndDialog(IDCANCEL);
+			}
 		}
 		return CXeD2DWndBase::_OnSysCommand(wParam, lParam);
 	}

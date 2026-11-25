@@ -24,6 +24,7 @@ export constexpr auto UG_ALIGNTOP = 8;
 export constexpr auto UG_ALIGNBOTTOM = 0x10;
 export constexpr auto UG_ALIGNVCENTER = 0x20;
 
+export constexpr auto UGCT_NORMAL = 0;
 export constexpr auto UGCT_DROPLIST = 1;
 export constexpr auto UGCT_DROPLISTHIDEBUTTON = 0x200;
 export constexpr auto UGCT_DROPLIST_DBLCLICK_STARTDROP = 0x400;

@@ -256,11 +256,12 @@ public:
 		DrawBorder(pRctx, rect, rect, cell);
 
 		bool isMouseOverCell = col == m_GI->GetMouseOverCol() && row == m_GI->GetMouseOverRow();
+		bool isLbtnDown = isMouseOverCell && m_isLeftMouseButtonDown;
 
 		std::wstring str = _GetButtonText(col, row);
 		D2D1_ROUNDED_RECT rcF = _CalculateButtonRect(pRctx->m_dpi, eFont, rect, str);
 		pRctx->_DrawButton(pRT, rcF, str,
-				/*isAct*/ false, /*isEna*/ true, /*isDown*/ m_isLeftMouseButtonDown, /*isHovering*/ isMouseOverCell);
+				/*isAct*/ false, /*isEna*/ true, /*isDown*/ isLbtnDown, /*isHovering*/ isMouseOverCell);
 	}
 
 	/****************************************************

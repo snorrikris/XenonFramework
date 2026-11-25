@@ -1400,6 +1400,14 @@ public:
 	//	return (Margin*2+(int)xout);
 	//}
 
+protected:
+	void _DrawCellBorderLine(CXeD2DRenderContext* pRctx, int x1, int y1, int x2, int y2)
+	{
+		pRctx->m_pCurrentRT->DrawLine({ (float)(x1), (float)(y1) },
+			{ (float)(x2), (float)(y2) }, pRctx->GetBrush(CID::CtrlBorderThin));
+	}
+
+public:
 	/***************************************************
 	Draw Border
 		Draws a border using the style set, possible
@@ -1422,7 +1430,6 @@ public:
 	virtual void DrawBorder(CXeD2DRenderContext* pRctx, RECT* rect, RECT* rectout, CUGCell* cell)
 	{
 		ID2D1RenderTarget* pRT = pRctx->m_pCurrentRT;
-		//const LogGridPaintObj& PO = m_GI->m_xeUI->GetLogGridPaintObj();
 		long props = cell->GetPropertyFlags();
 		BOOL excelBdr = m_GI->EnableExcelBorders();
 
@@ -1433,124 +1440,83 @@ public:
 		}
 
 		int style = cell->GetBorder();
-		//CPen *pen = cell->GetBorderColor();
-		//CPen *origPen = NULL;
 
 		if (style & UG_BDR_RAISED || style & UG_BDR_RECESSED)
 			excelBdr = 0;
 
+		if (excelBdr)
+		{
+			pRT->DrawRectangle(RectFfromRect(*rect), pRctx->GetBrush(CID::GrdExcelBrd));
+		}
+
 		int left = 0, top = 0, right = 0, bottom = 0;
-		//if(pen != NULL)
-		//	dc->SelectObject(pen);
-		//else
-		//	dc->SelectObject(m_GI->m_xeUI->GetPen(CID::GrdExcelBrd));
-
-
-		if (style & 15 || excelBdr) { //thin lines
+		if (style & 15) { //thin lines
 
 			if (style & 1) { //left
-				//dc->MoveTo(rect->left,rect->top);
-				//dc->LineTo(rect->left,rect->bottom);
+				_DrawCellBorderLine(pRctx, (rect->left), (rect->top), (rect->left), (rect->bottom));
 				left = 1;
 			}
 			if (style & 2) { //top
-				//dc->MoveTo(rect->left,rect->top);
-				//dc->LineTo(rect->right,rect->top);
+				_DrawCellBorderLine(pRctx, (rect->left), (rect->top), (rect->right), (rect->top));
 				top = 1;
 			}
-			if (style & 4 || excelBdr) { //right
-				//if((style&4) ==0)
-				//	origPen = (CPen*)dc->SelectObject(m_GI->m_xeUI->GetPen(CID::GrdExcelBrd));
-
-				//dc->MoveTo(rect->right-1,rect->top);
-				//dc->LineTo(rect->right-1,rect->bottom);
+			if (style & 4) { //right
+				_DrawCellBorderLine(pRctx, (rect->right - 1), (rect->top), (rect->right - 1), (rect->bottom));
 				right = -1;
-
-				//if((style&4) ==0)
-				//	dc->SelectObject(origPen);
 			}
-			if (style & 8 || excelBdr) { //bottom
-				//if((style&8) ==0)
-				//	origPen = (CPen*)dc->SelectObject(m_GI->m_xeUI->GetPen(CID::GrdExcelBrd));
-
-				//dc->MoveTo(rect->left,rect->bottom-1);
-				//dc->LineTo(rect->right,rect->bottom-1);
+			if (style & 8) { //bottom
+				_DrawCellBorderLine(pRctx, (rect->left), (rect->bottom - 1), (rect->right), (rect->bottom - 1));
 				bottom = -1;
-
-				//if( origPen != NULL )
-				//	// deselect the pen
-				//	dc->SelectObject(origPen);
 			}
-			pRT->DrawRectangle(RectFfromRect(*rect), pRctx->GetBrush(CID::GrdExcelBrd));
 		}
-		//if(style &240){ //medium lines
-		//	if(style & 16){	//left
-		//		dc->MoveTo(rect->left,rect->top);
-		//		dc->LineTo(rect->left,rect->bottom);
-		//		dc->MoveTo(rect->left+1,rect->top);
-		//		dc->LineTo(rect->left+1,rect->bottom);
-		//		left=2;
-		//	}
-		//	if(style & 32){	//top
-		//		dc->MoveTo(rect->left,rect->top);
-		//		dc->LineTo(rect->right,rect->top);
-		//		dc->MoveTo(rect->left,rect->top+1);
-		//		dc->LineTo(rect->right,rect->top+1);
-		//		top=2;
-		//	}
-		//	if(style & 64){ //right
-		//		dc->MoveTo(rect->right-1,rect->top);
-		//		dc->LineTo(rect->right-1,rect->bottom);
-		//		dc->MoveTo(rect->right-2,rect->top);
-		//		dc->LineTo(rect->right-2,rect->bottom);
-		//		right=-2;
-		//	}
-		//	if(style & 128){ //bottom
-		//		dc->MoveTo(rect->left,rect->bottom-1);
-		//		dc->LineTo(rect->right,rect->bottom-1);
-		//		dc->MoveTo(rect->left,rect->bottom-2);
-		//		dc->LineTo(rect->right,rect->bottom-2);
-		//		bottom=-2;
-		//	}
-		//}
-		//if(style &3840){ //thick lines
-		//	if(style & 256){ //left
-		//		dc->MoveTo(rect->left,rect->top);
-		//		dc->LineTo(rect->left,rect->bottom);
-		//		dc->MoveTo(rect->left+1,rect->top);
-		//		dc->LineTo(rect->left+1,rect->bottom);
-		//		dc->MoveTo(rect->left+2,rect->top);
-		//		dc->LineTo(rect->left+2,rect->bottom);
-		//		left=3;
-		//	}
-		//	if(style & 512){ //top
-		//		dc->MoveTo(rect->left,rect->top);
-		//		dc->LineTo(rect->right,rect->top);
-		//		dc->MoveTo(rect->left,rect->top+1);
-		//		dc->LineTo(rect->right,rect->top+1);
-		//		dc->MoveTo(rect->left,rect->top+2);
-		//		dc->LineTo(rect->right,rect->top+2);
-		//		top=3;
-		//	}
-		//	if(style & 1024){ //right
-		//		dc->MoveTo(rect->right-1,rect->top);
-		//		dc->LineTo(rect->right-1,rect->bottom);
-		//		dc->MoveTo(rect->right-2,rect->top);
-		//		dc->LineTo(rect->right-2,rect->bottom);
-		//		dc->MoveTo(rect->right-3,rect->top);
-		//		dc->LineTo(rect->right-3,rect->bottom);
-		//		right=-3;
-		//	}
-		//	if(style & 2048){ //bottom
-		//		dc->MoveTo(rect->left,rect->bottom-1);
-		//		dc->LineTo(rect->right,rect->bottom-1);
-		//		dc->MoveTo(rect->left,rect->bottom-2);
-		//		dc->LineTo(rect->right,rect->bottom-2);
-		//		dc->MoveTo(rect->left,rect->bottom-3);
-		//		dc->LineTo(rect->right,rect->bottom-3);
-		//		bottom=-3;
-		//	}
-		//}
+		if(style &240){ //medium lines
+			if(style & 16){	//left
+				_DrawCellBorderLine(pRctx, (rect->left), (rect->top), (rect->left), (rect->bottom));
+				_DrawCellBorderLine(pRctx, (rect->left + 1), (rect->top), (rect->left + 1), (rect->bottom));
+				left=2;
+			}
+			if(style & 32){	//top
+				_DrawCellBorderLine(pRctx, (rect->left), (rect->top), (rect->right), (rect->top));
+				_DrawCellBorderLine(pRctx, (rect->left), (rect->top + 1), (rect->right), (rect->top + 1));
+				top=2;
+			}
+			if(style & 64){ //right
+				_DrawCellBorderLine(pRctx, (rect->right - 1), (rect->top), (rect->right - 1), (rect->bottom));
+				_DrawCellBorderLine(pRctx, (rect->right - 2), (rect->top), (rect->right - 2), (rect->bottom));
+				right=-2;
+			}
+			if(style & 128){ //bottom
+				_DrawCellBorderLine(pRctx, (rect->left), (rect->bottom - 1), (rect->right), (rect->bottom - 1));
+				_DrawCellBorderLine(pRctx, (rect->left), (rect->bottom - 2), (rect->right), (rect->bottom - 2));
+				bottom=-2;
+			}
+		}
+		if(style &3840){ //thick lines
+			if(style & 256){ //left
+				_DrawCellBorderLine(pRctx, (rect->left), (rect->top), (rect->left), (rect->bottom));
+				_DrawCellBorderLine(pRctx, (rect->left + 1), (rect->top), (rect->left + 1), (rect->bottom));
+				_DrawCellBorderLine(pRctx, (rect->left + 2), (rect->top), (rect->left + 2), (rect->bottom));
+				left=3;
+			}
+			if(style & 512){ //top
+				_DrawCellBorderLine(pRctx, (rect->left), (rect->top), (rect->right), (rect->top));
+				_DrawCellBorderLine(pRctx, (rect->left), (rect->top + 1), (rect->right), (rect->top + 1));
+				_DrawCellBorderLine(pRctx, (rect->left), (rect->top + 2), (rect->right), (rect->top + 2));
+				top=3;
+			}
+			if(style & 1024){ //right
+				_DrawCellBorderLine(pRctx, (rect->right - 1), (rect->top), (rect->right - 1), (rect->bottom));
+				_DrawCellBorderLine(pRctx, (rect->right - 2), (rect->top), (rect->right - 2), (rect->bottom));
+				_DrawCellBorderLine(pRctx, (rect->right - 3), (rect->top), (rect->right - 3), (rect->bottom));
+				right=-3;
+			}
+			if(style & 2048){ //bottom
+				_DrawCellBorderLine(pRctx, (rect->left), (rect->bottom - 1), (rect->right), (rect->bottom - 1));
+				_DrawCellBorderLine(pRctx, (rect->left), (rect->bottom - 2), (rect->right), (rect->bottom - 2));
+				_DrawCellBorderLine(pRctx, (rect->left), (rect->bottom - 3), (rect->right), (rect->bottom - 3));
+				bottom=-3;
+			}
+		}
 		//if(style &4096){ //3D recessed
 		//	int loop;
 		//	//dark color

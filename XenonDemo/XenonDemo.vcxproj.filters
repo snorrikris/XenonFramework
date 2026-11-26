@@ -389,6 +389,9 @@
     <ClCompile Include="..\src\XeScintillaEditControl.ixx">
       <Filter>Source Files\XenonFramework\UIControls</Filter>
     </ClCompile>
+    <ClCompile Include="..\src\UG\UGBtnType.ixx">
+      <Filter>Source Files\XenonFramework\UG</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="..\src\XeResource.rc2">

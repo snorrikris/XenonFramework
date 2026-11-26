@@ -161,6 +161,7 @@
     <ClCompile Include="..\src\PPHtmlDrawer.ixx" />
     <ClCompile Include="..\src\PPTooltip.ixx" />
     <ClCompile Include="..\src\PPTooltipWindow.ixx" />
+    <ClCompile Include="..\src\UG\UGBtnType.ixx" />
     <ClCompile Include="..\src\UG\UGCBType.ixx" />
     <ClCompile Include="..\src\UG\UGCell.ixx" />
     <ClCompile Include="..\src\UG\UGCelTyp.ixx" />

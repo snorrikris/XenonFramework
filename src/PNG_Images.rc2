@@ -231,4 +231,10 @@ IDB_EL_ANALYTIC         PNG                     "../res/EL_Analytic.png"
 
 IDB_EL_DEBUG            PNG                     "../res/EL_Debug.png"
 
+IDB_APP_ICON_PNG48      PNG                     "../res/Drava_48x48.png"
+
+IDB_APP_ICON_PNG32      PNG                     "../res/Drava_32x32.png"
+
+IDB_APP_ICON_PNG16      PNG                     "../res/Drava_16x16.png"
+
 /////////////////////////////////////////////////////////////////////////////

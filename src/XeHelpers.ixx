@@ -767,12 +767,12 @@ export UINT GetMouseMsgFlags()
 	return uFlags;
 }
 
-export class CXeShiftCtrlAltKeyHelper
+export class CXeShiftCtrlAltKey
 {
 public:
-	bool m_isCtrlKeyDown, m_isShiftKeyDown, m_isMenuKeyDown;
+	bool m_isShiftKeyDown = false, m_isCtrlKeyDown = false, m_isMenuKeyDown = false;
 
-	CXeShiftCtrlAltKeyHelper()
+	void InitializeFromCurrentKeysStates()
 	{
 		m_isCtrlKeyDown =  (::GetKeyState(VK_CONTROL) & 0x8000) ? true : false;
 		m_isShiftKeyDown = (::GetKeyState(VK_SHIFT)   & 0x8000) ? true : false;
@@ -789,6 +789,15 @@ public:
 	bool IsShiftCtrlAltDown() const { return m_isCtrlKeyDown && m_isShiftKeyDown && m_isMenuKeyDown; }
 	bool IsShiftOrCtrlOrAltDown() const { return m_isCtrlKeyDown || m_isShiftKeyDown || m_isMenuKeyDown; }
 	bool IsShiftOrAltDown() const { return m_isShiftKeyDown || m_isMenuKeyDown; }
+};
+
+export class CXeShiftCtrlAltKeyHelper : public CXeShiftCtrlAltKey
+{
+public:
+	CXeShiftCtrlAltKeyHelper()
+	{
+		InitializeFromCurrentKeysStates();
+	}
 };
 
 export class CXeMouseKeyHelper

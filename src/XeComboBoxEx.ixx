@@ -52,6 +52,9 @@ protected:
 public:
 	CXeComboBoxEx(CXeUIcolorsIF* pUIcolors) : CXeD2DCtrlBase(pUIcolors)
 	{
+		// Initialize message map.
+		m_map.ON_CONTROL(EN_CHANGE, uIDC_EDIT, [this]() { OnEnChange(); });
+
 		m_xeUI->RegisterWindowClass(XECOMBOBOXEXWND_CLASSNAME, D2DCtrl_WndProc);
 
 		m_edit = std::make_unique<CXeScintillaEditControl>(m_xeUI);
@@ -229,15 +232,6 @@ protected:
 		case CB_GETCOMBOBOXINFO:		return OnGetComboBoxInfoMsg(wParam, lParam);
 		}
 		return CXeD2DCtrlBase::_OnOtherMessage(hWnd, uMsg, wParam, lParam);
-	}
-
-	virtual LRESULT _OnWmCommand(WORD wSource, WORD wID, HWND sender) override
-	{
-		if (wID == uIDC_EDIT && wSource == EN_CHANGE)
-		{
-			OnEnChange();
-		}
-		return CXeD2DCtrlBase::_OnWmCommand(wSource, wID, sender);
 	}
 #pragma endregion Create
 

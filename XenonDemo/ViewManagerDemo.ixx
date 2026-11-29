@@ -274,6 +274,7 @@ protected:
 				}
 				else
 				{
+					ShowMessageBox(m_hMainWnd, L"File type not supported", L"Error", MB_RETRYCANCEL);
 					XeASSERT(false);	// File type not supported.
 				}
 

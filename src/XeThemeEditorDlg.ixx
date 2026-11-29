@@ -69,6 +69,28 @@ public:
 			m_notifyColorChangedCallback(notifyColorChangedCallback),
 			m_changeThemeCallback(changeThemeCallback)
 	{
+		// Initialize message map.
+		m_map.ON_COMMAND(IDC_SAVE_CHANGES,								[this]() { OnBnClickedSaveChanges(); });
+		m_map.ON_COMMAND(IDC_CANCEL_CHANGES,							[this]() { OnBnClickedCancelChanges(); });
+		m_map.ON_CONTROL(CBN_SELENDOK, IDC_CID_SORT_BY,					[this]() { OnCB_SelEndOk_ColorId_SortBy(); });
+		m_map.ON_CONTROL(CBN_SELENDOK, IDC_PALETTE_SORT_BY,				[this]() { OnCB_SelEndOk_Palette_SortBy(); });
+		m_map.ON_CONTROL(CBN_SELENDOK, IDC_CB_COLOR_ID_DEF_AS_LABEL,	[this]() { OnCB_SelEndOk_ColorId_DefLabel(); });
+		m_map.ON_CONTROL(CBN_SELENDOK, IDC_CB_PALETTE_DEF_AS,			[this]() { OnCB_SelEndOk_PaletteDefLabel(); });
+		m_map.ON_CONTROL(LBN_SELCHANGE, IDC_LB_COLOR_ID,				[this]() { OnLB_SelChange_ColorID(); });
+		m_map.ON_CONTROL(LBN_SELCHANGE, IDC_LB_PALETTE,					[this]() { OnLB_SelChanged_Palette(); });
+		m_map.ON_COMMAND(IDC_COLOR_ID_DEF_COLOR,						[this]() { OnBnClicked_ColorId_Color(); });
+		m_map.ON_COMMAND(IDC_EDIT_PALETTE_ONLY,							[this]() { OnBnClicked_EditPaletteOnly(); });
+		m_map.ON_COMMAND(IDC_PALETTE_DEF_AS_COLOR,						[this]() { OnBnClicked_PaletteItem_Color(); });
+		m_map.ON_COMMAND(IDC_ADD_NEW_PALETTE_ITEM,						[this]() { OnBnClicked_AddNewPaletteItem(); });
+		m_map.ON_COMMAND(IDC_RENAME_PALETTE_LABEL,						[this]() { OnBnClicked_RenamePaletteItem(); });
+		m_map.ON_COMMAND(IDC_DELETE_PALETTE_LABEL,						[this]() { OnBnClicked_DeletePaletteItem(); });
+		m_map.ON_COMMAND(IDC_PALETTE_INVERT,							[this]() { OnBnClicked_InvertPaletteColors(); });
+		m_map.ON_COMMAND(IDC_ADD_NEW_COLORID,							[this]() { OnBnClickedAddNewColorId(); });
+		m_map.ON_COMMAND(IDC_DELETE_COLORID,							[this]() { OnBnClickedDeleteColorId(); });
+		m_map.ON_COMMAND(IDC_SAVE_COLORIDS,								[this]() { OnBnClickedSaveColorIds(); });
+		m_map.ON_COMMAND(IDC_RENAME_CID,								[this]() { OnBnClickedRenameCID(); });
+		m_map.ON_COMMAND(IDC_EDIT_CID_DESCRIPTION,						[this]() { OnBnClickedEditCIDdescription(); });
+
 		m_settingsName = L"ThemeEditorDlg";
 		m_theme = m_xeUI->GetCurrentTheme();
 		m_theme->SetEditMode(true);
@@ -136,111 +158,6 @@ protected:
 		return TRUE;
 	}
 #pragma endregion Create
-
-	virtual LRESULT _OnWmCommand(WORD wSource, WORD wID, HWND sender) override
-	{
-		if (wID == IDC_SAVE_CHANGES && wSource == BN_CLICKED)
-		{
-			OnBnClickedSaveChanges();
-			return 0;
-		}
-		else if (wID == IDC_CANCEL_CHANGES && wSource == BN_CLICKED)
-		{
-			OnBnClickedCancelChanges();
-			return 0;
-		}
-		else if (wID == IDC_CID_SORT_BY && wSource == CBN_SELENDOK)
-		{
-			OnCB_SelEndOk_ColorId_SortBy();
-			return 0;
-		}
-		else if (wID == IDC_PALETTE_SORT_BY && wSource == CBN_SELENDOK)
-		{
-			OnCB_SelEndOk_Palette_SortBy();
-			return 0;
-		}
-		else if (wID == IDC_CB_COLOR_ID_DEF_AS_LABEL && wSource == CBN_SELENDOK)
-		{
-			OnCB_SelEndOk_ColorId_DefLabel();
-			return 0;
-		}
-		else if (wID == IDC_CB_PALETTE_DEF_AS && wSource == CBN_SELENDOK)
-		{
-			OnCB_SelEndOk_PaletteDefLabel();
-			return 0;
-		}
-		else if (wID == IDC_LB_COLOR_ID && wSource == LBN_SELCHANGE)
-		{
-			OnLB_SelChange_ColorID();
-			return 0;
-		}
-		else if (wID == IDC_LB_PALETTE && wSource == LBN_SELCHANGE)
-		{
-			OnLB_SelChanged_Palette();
-			return 0;
-		}
-		else if (wID == IDC_COLOR_ID_DEF_COLOR && wSource == BN_CLICKED)
-		{
-			OnBnClicked_ColorId_Color();
-			return 0;
-		}
-		else if (wID == IDC_EDIT_PALETTE_ONLY && wSource == BN_CLICKED)
-		{
-			OnBnClicked_EditPaletteOnly();
-			return 0;
-		}
-		else if (wID == IDC_PALETTE_DEF_AS_COLOR && wSource == BN_CLICKED)
-		{
-			OnBnClicked_PaletteItem_Color();
-			return 0;
-		}
-		else if (wID == IDC_ADD_NEW_PALETTE_ITEM && wSource == BN_CLICKED)
-		{
-			OnBnClicked_AddNewPaletteItem();
-			return 0;
-		}
-		else if (wID == IDC_RENAME_PALETTE_LABEL && wSource == BN_CLICKED)
-		{
-			OnBnClicked_RenamePaletteItem();
-			return 0;
-		}
-		else if (wID == IDC_DELETE_PALETTE_LABEL && wSource == BN_CLICKED)
-		{
-			OnBnClicked_DeletePaletteItem();
-			return 0;
-		}
-		else if (wID == IDC_PALETTE_INVERT && wSource == BN_CLICKED)
-		{
-			OnBnClicked_InvertPaletteColors();
-			return 0;
-		}
-		else if (wID == IDC_ADD_NEW_COLORID && wSource == BN_CLICKED)
-		{
-			OnBnClickedAddNewColorId();
-			return 0;
-		}
-		else if (wID == IDC_DELETE_COLORID && wSource == BN_CLICKED)
-		{
-			OnBnClickedDeleteColorId();
-			return 0;
-		}
-		else if (wID == IDC_SAVE_COLORIDS && wSource == BN_CLICKED)
-		{
-			OnBnClickedSaveColorIds();
-			return 0;
-		}
-		else if (wID == IDC_RENAME_CID && wSource == BN_CLICKED)
-		{
-			OnBnClickedRenameCID();
-			return 0;
-		}
-		else if (wID == IDC_EDIT_CID_DESCRIPTION && wSource == BN_CLICKED)
-		{
-			OnBnClickedEditCIDdescription();
-			return 0;
-		}
-		return CXeBaseDlg::_OnWmCommand(wSource, wID, sender);
-	}
 
 	virtual void OnOK() override
 	{

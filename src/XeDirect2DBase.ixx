@@ -16,6 +16,7 @@ export import Xe.D2DRenderContext;
 import Xe.WindowStyle;
 import Xe.Helpers;
 import Xe.PPTooltip;
+import Xe.MessageMap;
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -68,6 +69,8 @@ public:
 
 protected:
 	bool m_uiResourcesCreatedWnd = false, m_uiResourcesCreatedDC = false;
+
+	XeMessageMap m_map;
 
 	bool m_isWndMovingToDifferentDPImonitor = false;
 
@@ -260,9 +263,6 @@ public:
 		case WM_DPICHANGED_AFTERPARENT:
 			return _OnDpiChangedAfterParent(hWnd, wParam, lParam);
 
-		case WM_NOTIFY:
-			return _OnNotify(wParam, lParam);
-
 		case WM_STYLECHANGED:
 			return _OnStyleChanged(wParam, lParam);
 
@@ -278,7 +278,14 @@ public:
 		case WM_MOVE:
 			return _OnMove(wParam, lParam);
 
+		case WM_NOTIFY:
+			return _OnNotify(wParam, lParam);
+
 		case WM_COMMAND:
+			if (m_map.handle_WM_COMMAND(HIWORD(wParam), LOWORD(wParam), (HWND)lParam))
+			{
+				return 0;
+			}
 			return _OnWmCommand(HIWORD(wParam), LOWORD(wParam), (HWND)lParam);
 
 		case WM_SYSCOMMAND:

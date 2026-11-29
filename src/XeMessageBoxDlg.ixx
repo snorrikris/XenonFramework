@@ -159,27 +159,12 @@ protected:
 			}
 			pTxtCtrl->SetWindowText(m_pMsg);
 		}
-		return result;
-	}
 
-	virtual LRESULT _OnWmCommand(WORD wSource, WORD wID, HWND sender) override
-	{
-		if (wID == IDC_MSG_BTN1 && wSource == BN_CLICKED)
-		{
-			OnBtn1();
-			return 0;
-		}
-		else if (wID == IDC_MSG_BTN2 && wSource == BN_CLICKED)
-		{
-			OnBtn2();
-			return 0;
-		}
-		else if (wID == IDC_MSG_BTN3 && wSource == BN_CLICKED)
-		{
-			OnBtn3();
-			return 0;
-		}
-		return CXeBaseDlg::_OnWmCommand(wSource, wID, sender);
+		// Create message map.
+		m_map.ON_COMMAND(IDC_MSG_BTN1, [this]() { OnBtn1(); });
+		m_map.ON_COMMAND(IDC_MSG_BTN2, [this]() { OnBtn2(); });
+		m_map.ON_COMMAND(IDC_MSG_BTN3, [this]() { OnBtn3(); });
+		return result;
 	}
 
 	void OnBtn1() { EndDialog(m_b1_code); }

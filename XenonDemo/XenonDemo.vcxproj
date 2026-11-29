@@ -223,6 +223,7 @@
     <ClCompile Include="..\src\XeMainFrameIF.ixx" />
     <ClCompile Include="..\src\XeMenu.ixx" />
     <ClCompile Include="..\src\XeMessageBoxDlg.ixx" />
+    <ClCompile Include="..\src\XeMessageMap.ixx" />
     <ClCompile Include="..\src\XeMRUList.ixx" />
     <ClCompile Include="..\src\XeNaryTree.ixx" />
     <ClCompile Include="..\src\XeOpenFileExplorerAsync.ixx" />

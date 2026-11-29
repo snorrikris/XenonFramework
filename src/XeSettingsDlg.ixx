@@ -1,7 +1,8 @@
 module;
 
 #include "os_minimal.h"
-//#include <cstring>
+#include <string>
+#include <vector>
 #include "XeResource.h"
 
 export module Xe.SettingsDlg;
@@ -61,17 +62,18 @@ public:
 	CXeSettingsDlg(CXeViewManagerIF* pVwMgr, CRect* pRectCell, HWND hParent = NULL)
 		: CXeBaseDlg(IDD_SETTINGS, pVwMgr, hParent, pRectCell)
 	{
+		// Initialize message map.
+		m_map.ON_COMMAND(IDC_APPLY_SETTINGS,								[this]() { OnBnClickedApply(); });
+		m_map.ON_COMMAND_RANGE(_first_ctrl_id, _last_ctrl_id,				[this](WORD id) { OnCommandRange(id); });
+		m_map.ON_CONTROL(LBN_SELCHANGE, IDC_SETTINGS_LIST,					[this]() { OnSelchangeSettingsList(); });
+		m_map.ON_CONTROL_RANGE(EN_CHANGE, _first_ctrl_id, _last_ctrl_id,	[this](WORD id) { OnEditChangeRange(id); });
+		m_map.ON_CONTROL_RANGE(CBN_SELENDOK, _first_ctrl_id, _last_ctrl_id,	[this](WORD id) { OnComboBoxSelEndOkRange(id); });
 	}
 	//~CXeSettingsDlg() {}
 
 #ifdef AFX_DESIGN_TIME
 	enum { IDD = IDD_SETTINGS };
 #endif
-
-	//afx_msg void OnSize(UINT nType, int cx, int cy)
-	//{
-	//	CXeBaseDlg::OnSize(nType, cx, cy);
-	//}
 
 protected:
 	virtual BOOL _OnInitDialog() override
@@ -138,35 +140,6 @@ protected:
 		EnableSaveAndApplyButtons(FALSE);
 
 		return result;
-	}
-
-	virtual LRESULT _OnWmCommand(WORD wSource, WORD wID, HWND sender) override
-	{
-		if (wID >= _first_ctrl_id && wID <= _last_ctrl_id)
-		{
-			OnCommandRange(wID);
-		}
-		else if (wID == IDC_APPLY_SETTINGS && wSource == BN_CLICKED)
-		{
-			OnBnClickedApply();
-			return 0;
-		}
-		else if (wID == IDC_SETTINGS_LIST && wSource == LBN_SELCHANGE)
-		{
-			OnSelchangeSettingsList();
-			return 0;
-		}
-		else if (wID >= _first_ctrl_id && wID <= _last_ctrl_id && wSource == EN_CHANGE)
-		{
-			OnEditChangeRange(wID);
-			return 0;
-		}
-		else if (wID >= _first_ctrl_id && wID <= _last_ctrl_id && wSource == CBN_SELENDOK)
-		{
-			OnComboBoxSelEndOkRange(wID);
-			return 0;
-		}
-		return CXeBaseDlg::_OnWmCommand(wSource, wID, sender);
 	}
 
 	void _AdjustListBoxWidth()

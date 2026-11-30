@@ -16,6 +16,8 @@
 #define         IDC_LIST1               1664
 #define         IDC_RADIO1              1665
 #define         IDC_RADIO2              1666
+#define         IDC_COLOR1              1667
+#define         IDC_COLOR2              1668
 
 
 // Next default values for new objects
@@ -24,7 +26,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        635
 #define _APS_NEXT_COMMAND_VALUE         33254
-#define _APS_NEXT_CONTROL_VALUE         1667
+#define _APS_NEXT_CONTROL_VALUE         1669
 #define _APS_NEXT_SYMED_VALUE           105
 #endif
 #endif

@@ -2,6 +2,7 @@ module;
 
 #include "os_minimal.h"
 #include "XeResource.h"
+#include "resource.h"
 
 export module Demo.Form;
 
@@ -20,6 +21,7 @@ public:
 	CDemoForm(CViewManagerDemoIF* pVwMgr, dsid_t dsId, HWND hWndParent)
 			: CXeFormBase(IDD_FORMVIEW, pVwMgr, dsId, hWndParent), m_pDemoVwMgr(pVwMgr)
 	{
+		m_map.ON_NOTIFY(0x3101, IDC_COLOR1, [this](NMHDR* pNmHdr, LRESULT* pResult) { OnColorPicker1SelColor(pNmHdr, pResult); });
 	}
 
 #pragma region CXeFileVwIF_impl
@@ -27,5 +29,11 @@ public:
 	virtual std::wstring GetPathName() const override { return m_description; }
 	virtual std::wstring GetTooltipForTab() override { return m_description; }
 #pragma endregion CXeFileVwIF_impl
+
+protected:
+	void OnColorPicker1SelColor(NMHDR* pNmHdr, LRESULT* pResult)
+	{
+
+	}
 };
 

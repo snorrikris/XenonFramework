@@ -210,6 +210,7 @@ public:
 				return 0;
 			}
 		}
+		LRESULT result;
 		switch (uMsg)
 		{
 		case WM_NCCREATE:
@@ -279,6 +280,10 @@ public:
 			return _OnMove(wParam, lParam);
 
 		case WM_NOTIFY:
+			if (m_map.handle_WM_NOTIFY(wParam, lParam, &result))
+			{
+				return result;
+			}
 			return _OnNotify(wParam, lParam);
 
 		case WM_COMMAND:

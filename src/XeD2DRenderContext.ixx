@@ -27,13 +27,13 @@ class XeD2DBrushMap
 
 	ID2D1RenderTarget* m_pRT;
 
-	std::map<uint32_t, ID2D1SolidColorBrush*> m_map;
+	std::map<uint32_t, ID2D1SolidColorBrush*> m_brush_map;
 
 public:
 	XeD2DBrushMap(CXeUIcolorsIF* pUIcolors, ID2D1RenderTarget* pRT) : m_xeUI(pUIcolors), m_pRT(pRT) {}
 	~XeD2DBrushMap()
 	{
-		for (auto const& [key, p] : m_map)
+		for (auto const& [key, p] : m_brush_map)
 		{
 			p->Release();
 		}
@@ -47,24 +47,24 @@ public:
 
 	ID2D1SolidColorBrush* GetOrCreate(uint32_t rgb)
 	{
-		if (m_map.contains(rgb))
+		if (m_brush_map.contains(rgb))
 		{
-			return m_map.at(rgb);
+			return m_brush_map.at(rgb);
 		}
 		else
 		{
 			if (_CreateSolidColorBrush(rgb))
 			{
-				return m_map.at(rgb);
+				return m_brush_map.at(rgb);
 			}
 		}
 
 		XeASSERT(false);
 
 		// Create brush failed, return first brush in map.
-		auto it = m_map.begin();
-		XeASSERT(it != m_map.end());	// No brushes in map - returning null.
-		return it != m_map.end() ? it->second : nullptr;
+		auto it = m_brush_map.begin();
+		XeASSERT(it != m_brush_map.end());	// No brushes in map - returning null.
+		return it != m_brush_map.end() ? it->second : nullptr;
 	}
 
 protected:
@@ -75,7 +75,7 @@ protected:
 		ID2D1SolidColorBrush* pBrush = nullptr;
 		HRESULT hr = m_pRT->CreateSolidColorBrush(col, &pBrush);
 		XeASSERT(hr == S_OK);
-		m_map[rgb] = pBrush;
+		m_brush_map[rgb] = pBrush;
 		return hr == S_OK;
 	}
 };

@@ -25,12 +25,12 @@ export typedef std::function<bool(UINT, NMHDR*, LRESULT*)> OnNotifyExRangeCallba
 
 struct range_item_base
 {
-	WORD id_first_, id_last_;
-	range_item_base(WORD id, WORD id_last) : id_first_{id}, id_last_{id_last} {}
+	UINT id_first_, id_last_;
+	range_item_base(UINT id, UINT id_last) : id_first_{id}, id_last_{id_last} {}
 
-	bool is_in_range(WORD id) const { return id >= id_first_ && id <= id_last_; }
+	bool is_in_range(UINT id) const { return id >= id_first_ && id <= id_last_; }
 
-	bool is_overlap(WORD id_first, WORD id_last) const
+	bool is_overlap(UINT id_first, UINT id_last) const
 	{
 		return (id_first >= id_first_ && id_first <= id_last_) || (id_last >= id_first_ && id_last <= id_last_);
 	}
@@ -40,7 +40,7 @@ struct OnCommandRangeItem : public range_item_base
 {
 	OnCommandRangeCallbackFunc func_;
 
-	OnCommandRangeItem(WORD id, WORD id_last, OnCommandRangeCallbackFunc func)
+	OnCommandRangeItem(UINT id, UINT id_last, OnCommandRangeCallbackFunc func)
 			: range_item_base(id, id_last), func_{func} {}
 };
 
@@ -48,67 +48,67 @@ struct OnCommandExRangeItem : public range_item_base
 {
 	OnCommandExRangeCallbackFunc func_;
 
-	OnCommandExRangeItem(WORD id, WORD id_last, OnCommandExRangeCallbackFunc func)
+	OnCommandExRangeItem(UINT id, UINT id_last, OnCommandExRangeCallbackFunc func)
 			: range_item_base(id, id_last), func_{func} {}
 };
 
 struct OnControlItem
 {
-	WORD wNotifyCode_, id_;
+	UINT wNotifyCode_, id_;
 	OnCommandCallbackFunc func_;
 
-	OnControlItem(WORD wNotifyCode, WORD id, OnCommandCallbackFunc func)
+	OnControlItem(UINT wNotifyCode, UINT id, OnCommandCallbackFunc func)
 			: wNotifyCode_{wNotifyCode}, id_{id}, func_{func} {}
 
-	bool is_match(WORD wNotifyCode, WORD id) const { return wNotifyCode_ == wNotifyCode && id_ == id; }
-	bool is_in_range(WORD wNotifyCode, WORD id_first, WORD id_last) const { return id_ >= id_first && id_ <= id_last; }
+	bool is_match(UINT wNotifyCode, UINT id) const { return wNotifyCode_ == wNotifyCode && id_ == id; }
+	bool is_in_range(UINT wNotifyCode, UINT id_first, UINT id_last) const { return id_ >= id_first && id_ <= id_last; }
 };
 
 struct OnControlRangeItem : public range_item_base
 {
-	WORD wNotifyCode_;
+	UINT wNotifyCode_;
 	OnCommandRangeCallbackFunc func_;
 
-	OnControlRangeItem(WORD wNotifyCode, WORD id, WORD id_last, OnCommandRangeCallbackFunc func)
+	OnControlRangeItem(UINT wNotifyCode, UINT id, UINT id_last, OnCommandRangeCallbackFunc func)
 			: range_item_base(id, id_last), wNotifyCode_{wNotifyCode}, func_{ func } {}
 };
 
 struct OnNotifyItem
 {
-	WORD wNotifyCode_, id_;
+	UINT wNotifyCode_, id_;
 	OnNotifyCallbackFunc func_;
 
-	OnNotifyItem(WORD wNotifyCode, WORD id, OnNotifyCallbackFunc func)
+	OnNotifyItem(UINT wNotifyCode, UINT id, OnNotifyCallbackFunc func)
 		: wNotifyCode_{ wNotifyCode }, id_{ id }, func_{ func } {}
 
-	bool is_match(WORD wNotifyCode, WORD id) const { return wNotifyCode_ == wNotifyCode && id_ == id; }
-	bool is_in_range(WORD wNotifyCode, WORD id_first, WORD id_last) const { return id_ >= id_first && id_ <= id_last; }
+	bool is_match(UINT wNotifyCode, UINT id) const { return wNotifyCode_ == wNotifyCode && id_ == id; }
+	bool is_in_range(UINT wNotifyCode, UINT id_first, UINT id_last) const { return id_ >= id_first && id_ <= id_last; }
 };
 struct OnNotifyExItem
 {
-	WORD wNotifyCode_, id_;
+	UINT wNotifyCode_, id_;
 	OnNotifyExCallbackFunc func_;
 
-	OnNotifyExItem(WORD wNotifyCode, WORD id, OnNotifyExCallbackFunc func)
+	OnNotifyExItem(UINT wNotifyCode, UINT id, OnNotifyExCallbackFunc func)
 		: wNotifyCode_{ wNotifyCode }, id_{ id }, func_{ func } {}
 
-	bool is_match(WORD wNotifyCode, WORD id) const { return wNotifyCode_ == wNotifyCode && id_ == id; }
-	bool is_in_range(WORD wNotifyCode, WORD id_first, WORD id_last) const { return id_ >= id_first && id_ <= id_last; }
+	bool is_match(UINT wNotifyCode, UINT id) const { return wNotifyCode_ == wNotifyCode && id_ == id; }
+	bool is_in_range(UINT wNotifyCode, UINT id_first, UINT id_last) const { return id_ >= id_first && id_ <= id_last; }
 };
 struct OnNotifyRangeItem : public range_item_base
 {
-	WORD wNotifyCode_;
+	UINT wNotifyCode_;
 	OnNotifyRangeCallbackFunc func_;
 
-	OnNotifyRangeItem(WORD wNotifyCode, WORD id, WORD id_last, OnNotifyRangeCallbackFunc func)
+	OnNotifyRangeItem(UINT wNotifyCode, UINT id, UINT id_last, OnNotifyRangeCallbackFunc func)
 		: wNotifyCode_{wNotifyCode}, range_item_base(id, id_last), func_{ func } {}
 };
 struct OnNotifyExRangeItem : public range_item_base
 {
-	WORD wNotifyCode_;
+	UINT wNotifyCode_;
 	OnNotifyExRangeCallbackFunc func_;
 
-	OnNotifyExRangeItem(WORD wNotifyCode, WORD id, WORD id_last, OnNotifyExRangeCallbackFunc func)
+	OnNotifyExRangeItem(UINT wNotifyCode, UINT id, UINT id_last, OnNotifyExRangeCallbackFunc func)
 		: wNotifyCode_{wNotifyCode}, range_item_base(id, id_last), func_{ func } {}
 };
 
@@ -118,8 +118,8 @@ export class XeMessageMap
 {
 protected:
 	// WM_COMMAND handlers - source = BN_CLICKED (=0).
-	std::map<WORD, OnCommandCallbackFunc>		m_on_command;
-	std::map<WORD, OnCommandExCallbackFunc>		m_on_command_ex;
+	std::map<UINT, OnCommandCallbackFunc>		m_on_command;
+	std::map<UINT, OnCommandExCallbackFunc>		m_on_command_ex;
 
 	std::vector<OnCommandRangeItem>				m_on_command_range;
 	std::vector<OnCommandExRangeItem>			m_on_command_ex_range;
@@ -137,60 +137,60 @@ protected:
 #pragma region add_to_map
 public:
 	// WM_COMMAND + BN_CLICKED
-	void ON_COMMAND(WORD id, OnCommandCallbackFunc func)
+	void ON_COMMAND(UINT id, OnCommandCallbackFunc func)
 	{
 		XeASSERT(!is_id_already_used_ON_COMMAND_(id));
 		m_on_command[id] = func;
 	}
 
-	void ON_COMMAND_RANGE(WORD id, WORD idLast, OnCommandRangeCallbackFunc func)
+	void ON_COMMAND_RANGE(UINT id, UINT idLast, OnCommandRangeCallbackFunc func)
 	{
 		XeASSERT(!is_id_range_already_used_ON_COMMAND_RANGE_(id, idLast));
 		m_on_command_range.push_back(OnCommandRangeItem(id, idLast, func));
 	}
 
-	void ON_COMMAND_EX(WORD id, OnCommandExCallbackFunc func)
+	void ON_COMMAND_EX(UINT id, OnCommandExCallbackFunc func)
 	{
 		XeASSERT(!is_id_already_used_ON_COMMAND_(id));
 		m_on_command_ex[id] = func;
 	}
 
-	void ON_COMMAND_EX_RANGE(WORD id, WORD idLast, OnCommandExRangeCallbackFunc func)
+	void ON_COMMAND_EX_RANGE(UINT id, UINT idLast, OnCommandExRangeCallbackFunc func)
 	{
 		XeASSERT(!is_id_range_already_used_ON_COMMAND_RANGE_(id, idLast));
 		m_on_command_ex_range.push_back(OnCommandExRangeItem(id, idLast, func));
 	}
 
 	// for general controls - WM_COMMAND + notify code.
-	void ON_CONTROL(WORD wNotifyCode, WORD id, OnCommandCallbackFunc func)
+	void ON_CONTROL(UINT wNotifyCode, UINT id, OnCommandCallbackFunc func)
 	{
 		XeASSERT(!is_id_and_code_already_used_ON_CONTROL_(wNotifyCode, id));
 		m_on_control.push_back(OnControlItem(wNotifyCode, id, func));
 	}
 
-	void ON_CONTROL_RANGE(WORD wNotifyCode, WORD id, WORD idLast, OnCommandRangeCallbackFunc func)
+	void ON_CONTROL_RANGE(UINT wNotifyCode, UINT id, UINT idLast, OnCommandRangeCallbackFunc func)
 	{
 		XeASSERT(!is_id_range_and_code_already_used_ON_CONTROL_RANGE_(wNotifyCode, id, idLast));
 		m_on_control_range.push_back(OnControlRangeItem(wNotifyCode, id, idLast, func));
 	}
 
 	// WM_NOTIFY + notify code + ctrl id.
-	void ON_NOTIFY(WORD wNotifyCode, WORD id, OnNotifyCallbackFunc func)
+	void ON_NOTIFY(UINT wNotifyCode, UINT id, OnNotifyCallbackFunc func)
 	{
 		XeASSERT(!is_id_and_code_already_used_ON_NOTIFY_(wNotifyCode, id));
 		m_on_notify.push_back(OnNotifyItem(wNotifyCode, id, func));
 	}
-	void ON_NOTIFY_EX(WORD wNotifyCode, WORD id, OnNotifyExCallbackFunc func)
+	void ON_NOTIFY_EX(UINT wNotifyCode, UINT id, OnNotifyExCallbackFunc func)
 	{
 		XeASSERT(!is_id_and_code_already_used_ON_NOTIFY_(wNotifyCode, id));
 		m_on_notify_ex.push_back(OnNotifyExItem(wNotifyCode, id, func));
 	}
-	void ON_NOTIFY_RANGE(WORD wNotifyCode, WORD id, WORD idLast, OnNotifyRangeCallbackFunc func)
+	void ON_NOTIFY_RANGE(UINT wNotifyCode, UINT id, UINT idLast, OnNotifyRangeCallbackFunc func)
 	{
 		XeASSERT(!is_id_range_already_used_ON_NOTIFY_RANGE_(wNotifyCode, id, idLast));
 		m_on_notify_range.push_back(OnNotifyRangeItem(wNotifyCode, id, idLast, func));
 	}
-	void ON_NOTIFY_EX_RANGE(WORD wNotifyCode, WORD id, WORD idLast, OnNotifyExRangeCallbackFunc func)
+	void ON_NOTIFY_EX_RANGE(UINT wNotifyCode, UINT id, UINT idLast, OnNotifyExRangeCallbackFunc func)
 	{
 		XeASSERT(!is_id_range_already_used_ON_NOTIFY_RANGE_(wNotifyCode, id, idLast));
 		m_on_notify_ex_range.push_back(OnNotifyExRangeItem(wNotifyCode, id, idLast, func));
@@ -199,7 +199,7 @@ public:
 
 #pragma region call_map_function
 public:
-	bool handle_WM_COMMAND(WORD wSource, WORD wID, HWND sender) const
+	bool handle_WM_COMMAND(UINT wSource, UINT wID, HWND sender) const
 	{
 		if (wSource == BN_CLICKED)
 		{
@@ -248,7 +248,7 @@ public:
 	{
 		*result = 0;
 		NMHDR* pNMhdr = reinterpret_cast<NMHDR*>(lParam);
-		WORD id = (WORD)pNMhdr->idFrom;
+		UINT id = (UINT)pNMhdr->idFrom;
 		const OnNotifyItem* notify_item = find_notify_item(pNMhdr->code, id);
 		if (notify_item)
 		{
@@ -282,63 +282,63 @@ public:
 #pragma endregion call_map_function
 
 protected:
-	const OnCommandRangeItem* find_command_range(WORD id) const
+	const OnCommandRangeItem* find_command_range(UINT id) const
 	{
 		auto it = std::find_if(m_on_command_range.begin(), m_on_command_range.end(),
 				[&](const OnCommandRangeItem& item) { return item.is_in_range(id); });
 		return it != m_on_command_range.end() ? &(*it) : nullptr;
 	}
-	const OnCommandExRangeItem* find_command_ex_range(WORD id) const
+	const OnCommandExRangeItem* find_command_ex_range(UINT id) const
 	{
 		auto it = std::find_if(m_on_command_ex_range.begin(), m_on_command_ex_range.end(),
 				[&](const OnCommandExRangeItem& item) { return item.is_in_range(id); });
 		return it != m_on_command_ex_range.end() ? &(*it) : nullptr;
 	}
 
-	const OnControlItem* find_control_item(WORD wNotifyCode, WORD id) const
+	const OnControlItem* find_control_item(UINT wNotifyCode, UINT id) const
 	{
 		auto it = std::find_if(m_on_control.begin(), m_on_control.end(),
 				[&](const OnControlItem& item) { return item.is_match(wNotifyCode, id); });
 		return it != m_on_control.end() ? &(*it) : nullptr;
 	}
-	const OnControlRangeItem* find_control_range_item(WORD wNotifyCode, WORD id) const
+	const OnControlRangeItem* find_control_range_item(UINT wNotifyCode, UINT id) const
 	{
 		auto it = std::find_if(m_on_control_range.begin(), m_on_control_range.end(),
 				[&](const OnControlRangeItem& item) { return wNotifyCode == item.wNotifyCode_ && item.is_in_range(id); });
 		return it != m_on_control_range.end() ? &(*it) : nullptr;
 	}
 
-	const OnNotifyItem* find_notify_item(WORD wNotifyCode, WORD id) const
+	const OnNotifyItem* find_notify_item(UINT wNotifyCode, UINT id) const
 	{
 		auto it = std::find_if(m_on_notify.begin(), m_on_notify.end(),
 				[&](const OnNotifyItem& item) { return item.is_match(wNotifyCode, id); });
 		return it != m_on_notify.end() ? &(*it) : nullptr;
 	}
-	const OnNotifyExItem* find_notify_ex_item(WORD wNotifyCode, WORD id) const
+	const OnNotifyExItem* find_notify_ex_item(UINT wNotifyCode, UINT id) const
 	{
 		auto it = std::find_if(m_on_notify_ex.begin(), m_on_notify_ex.end(),
 				[&](const OnNotifyExItem& item) { return item.is_match(wNotifyCode, id); });
 		return it != m_on_notify_ex.end() ? &(*it) : nullptr;
 	}
-	const OnNotifyRangeItem* find_notify_range_item(WORD wNotifyCode, WORD id) const
+	const OnNotifyRangeItem* find_notify_range_item(UINT wNotifyCode, UINT id) const
 	{
 		auto it = std::find_if(m_on_notify_range.begin(), m_on_notify_range.end(),
 				[&](const OnNotifyRangeItem& item) { return wNotifyCode == item.wNotifyCode_ && item.is_in_range(id); });
 		return it != m_on_notify_range.end() ? &(*it) : nullptr;
 	}
-	const OnNotifyExRangeItem* find_notify_ex_range_item(WORD wNotifyCode, WORD id) const
+	const OnNotifyExRangeItem* find_notify_ex_range_item(UINT wNotifyCode, UINT id) const
 	{
 		auto it = std::find_if(m_on_notify_ex_range.begin(), m_on_notify_ex_range.end(),
 				[&](const OnNotifyExRangeItem& item) { return wNotifyCode == item.wNotifyCode_ && item.is_in_range(id); });
 		return it != m_on_notify_ex_range.end() ? &(*it) : nullptr;
 	}
 
-	bool is_id_already_used_ON_COMMAND_(WORD id) const
+	bool is_id_already_used_ON_COMMAND_(UINT id) const
 	{
 		return m_on_command.contains(id) || m_on_command_ex.contains(id)
 			|| find_command_range(id) != nullptr || find_command_ex_range(id) != nullptr;
 	}
-	bool is_id_range_already_used_ON_COMMAND_RANGE_(WORD id_first, WORD id_last) const
+	bool is_id_range_already_used_ON_COMMAND_RANGE_(UINT id_first, UINT id_last) const
 	{
 		bool is_used = false;
 		for (const auto& [id, func] : m_on_command) { is_used |= (id >= id_first && id <= id_last); }
@@ -348,11 +348,11 @@ protected:
 		return is_used;
 	}
 
-	bool is_id_and_code_already_used_ON_CONTROL_(WORD wNotifyCode, WORD id) const
+	bool is_id_and_code_already_used_ON_CONTROL_(UINT wNotifyCode, UINT id) const
 	{
 		return find_control_item(wNotifyCode, id) != nullptr || find_control_range_item(wNotifyCode, id) != nullptr;
 	}
-	bool is_id_range_and_code_already_used_ON_CONTROL_RANGE_(WORD wNotifyCode, WORD id_first, WORD id_last) const
+	bool is_id_range_and_code_already_used_ON_CONTROL_RANGE_(UINT wNotifyCode, UINT id_first, UINT id_last) const
 	{
 		bool is_used = false;
 		for (const OnControlItem& item : m_on_control) { is_used |= item.is_in_range(wNotifyCode, id_first, id_last); }
@@ -360,12 +360,12 @@ protected:
 		return is_used;
 	}
 
-	bool is_id_and_code_already_used_ON_NOTIFY_(WORD wNotifyCode, WORD id)
+	bool is_id_and_code_already_used_ON_NOTIFY_(UINT wNotifyCode, UINT id)
 	{
 		return find_notify_item(wNotifyCode, id) != nullptr || find_notify_ex_item(wNotifyCode, id) != nullptr
 				|| find_notify_range_item(wNotifyCode, id) != nullptr || find_notify_ex_range_item(wNotifyCode, id) != nullptr;
 	}
-	bool is_id_range_already_used_ON_NOTIFY_RANGE_(WORD wNotifyCode, WORD id_first, WORD id_last) const
+	bool is_id_range_already_used_ON_NOTIFY_RANGE_(UINT wNotifyCode, UINT id_first, UINT id_last) const
 	{
 		bool is_used = false;
 		for (const auto& item : m_on_notify)          { is_used |= (item.wNotifyCode_ == wNotifyCode && item.id_ >= id_first && item.id_ <= id_last); }

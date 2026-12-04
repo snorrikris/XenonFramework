@@ -22,6 +22,8 @@ export typedef std::function<void(NMHDR*, LRESULT*)> OnNotifyCallbackFunc;
 export typedef std::function<bool(NMHDR*, LRESULT*)> OnNotifyExCallbackFunc;
 export typedef std::function<void(UINT, NMHDR*, LRESULT*)> OnNotifyRangeCallbackFunc;
 export typedef std::function<bool(UINT, NMHDR*, LRESULT*)> OnNotifyExRangeCallbackFunc;
+export typedef std::function<LRESULT(WPARAM, LPARAM)> OnMessageCallbackFunc;
+export typedef std::function<LRESULT(UINT, WPARAM, LPARAM)> OnMessagesCallbackFunc;
 
 struct range_item_base
 {
@@ -79,7 +81,7 @@ struct OnNotifyItem
 	OnNotifyCallbackFunc func_;
 
 	OnNotifyItem(UINT wNotifyCode, UINT id, OnNotifyCallbackFunc func)
-		: wNotifyCode_{ wNotifyCode }, id_{ id }, func_{ func } {}
+			: wNotifyCode_{ wNotifyCode }, id_{ id }, func_{ func } {}
 
 	bool is_match(UINT wNotifyCode, UINT id) const { return wNotifyCode_ == wNotifyCode && id_ == id; }
 	bool is_in_range(UINT wNotifyCode, UINT id_first, UINT id_last) const { return id_ >= id_first && id_ <= id_last; }
@@ -90,7 +92,7 @@ struct OnNotifyExItem
 	OnNotifyExCallbackFunc func_;
 
 	OnNotifyExItem(UINT wNotifyCode, UINT id, OnNotifyExCallbackFunc func)
-		: wNotifyCode_{ wNotifyCode }, id_{ id }, func_{ func } {}
+			: wNotifyCode_{ wNotifyCode }, id_{ id }, func_{ func } {}
 
 	bool is_match(UINT wNotifyCode, UINT id) const { return wNotifyCode_ == wNotifyCode && id_ == id; }
 	bool is_in_range(UINT wNotifyCode, UINT id_first, UINT id_last) const { return id_ >= id_first && id_ <= id_last; }
@@ -101,7 +103,7 @@ struct OnNotifyRangeItem : public range_item_base
 	OnNotifyRangeCallbackFunc func_;
 
 	OnNotifyRangeItem(UINT wNotifyCode, UINT id, UINT id_last, OnNotifyRangeCallbackFunc func)
-		: wNotifyCode_{wNotifyCode}, range_item_base(id, id_last), func_{ func } {}
+			: wNotifyCode_{wNotifyCode}, range_item_base(id, id_last), func_{ func } {}
 };
 struct OnNotifyExRangeItem : public range_item_base
 {
@@ -109,7 +111,32 @@ struct OnNotifyExRangeItem : public range_item_base
 	OnNotifyExRangeCallbackFunc func_;
 
 	OnNotifyExRangeItem(UINT wNotifyCode, UINT id, UINT id_last, OnNotifyExRangeCallbackFunc func)
-		: wNotifyCode_{wNotifyCode}, range_item_base(id, id_last), func_{ func } {}
+			: wNotifyCode_{wNotifyCode}, range_item_base(id, id_last), func_{ func } {}
+};
+
+struct OnMessages
+{
+	std::vector<UINT> messages_;
+	OnMessagesCallbackFunc func_;
+
+	OnMessages(const std::vector<UINT>& messages, OnMessagesCallbackFunc func)
+			: messages_{messages}, func_{func} {}
+
+	bool is_any_message_found(const std::vector<UINT>& messages) const
+	{
+		for (UINT msg : messages)
+		{
+			if (is_message_found(msg))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+	bool is_message_found(UINT message) const
+	{
+		return std::find(messages_.begin(), messages_.end(), message) != messages_.end();
+	}
 };
 
 // Message map - to (partially) replace MFC message map.
@@ -133,6 +160,10 @@ protected:
 	std::vector<OnNotifyExItem>					m_on_notify_ex;
 	std::vector<OnNotifyRangeItem>				m_on_notify_range;
 	std::vector<OnNotifyExRangeItem>			m_on_notify_ex_range;
+
+	// On message handlers.
+	std::map<UINT, OnMessageCallbackFunc>		m_on_message;
+	std::vector<OnMessages>						m_on_messages;
 
 #pragma region add_to_map
 public:
@@ -195,6 +226,18 @@ public:
 		XeASSERT(!is_id_range_already_used_ON_NOTIFY_RANGE_(wNotifyCode, id, idLast));
 		m_on_notify_ex_range.push_back(OnNotifyExRangeItem(wNotifyCode, id, idLast, func));
 	}
+
+	void ON_MESSAGE(UINT msg, OnMessageCallbackFunc func)
+	{
+		XeASSERT(!is_msg_already_used_ON_MESSAGE_(msg));
+		m_on_message[msg] = func;
+	}
+	void ON_MESSAGES(const std::vector<UINT>& messages, OnMessagesCallbackFunc func)
+	{
+		XeASSERT(!is_messages_already_used_ON_MESSAGES_(messages));
+		m_on_messages.push_back(OnMessages(messages, func));
+	}
+
 #pragma endregion add_to_map
 
 #pragma region call_map_function
@@ -279,6 +322,23 @@ public:
 		}
 		return false;
 	}
+
+	bool handle_ON_MESSAGE(UINT msg, WPARAM wParam, LPARAM lParam, LRESULT* result)
+	{
+		auto it = m_on_message.find(msg);
+		if (it != m_on_message.end())
+		{
+			*result = it->second(wParam, lParam);
+			return true;
+		}
+		const OnMessages* msg_handler = find_message_handler(msg);
+		if (msg_handler)
+		{
+			*result = msg_handler->func_(msg, wParam, lParam);
+			return true;
+		}
+		return false;
+	}
 #pragma endregion call_map_function
 
 protected:
@@ -333,6 +393,18 @@ protected:
 		return it != m_on_notify_ex_range.end() ? &(*it) : nullptr;
 	}
 
+	const OnMessages* find_message_handler(UINT msg)
+	{
+		for (const OnMessages& on_messages : m_on_messages)
+		{
+			if (on_messages.is_message_found(msg))
+			{
+				return &on_messages;
+			}
+		}
+		return nullptr;
+	}
+
 	bool is_id_already_used_ON_COMMAND_(UINT id) const
 	{
 		return m_on_command.contains(id) || m_on_command_ex.contains(id)
@@ -373,6 +445,29 @@ protected:
 		for (const auto& item : m_on_notify_range)    { is_used |= (item.wNotifyCode_ == wNotifyCode && item.is_overlap(id_first, id_last)); }
 		for (const auto& item : m_on_notify_ex_range) { is_used |= (item.wNotifyCode_ == wNotifyCode && item.is_overlap(id_first, id_last)); }
 		return is_used;
+	}
+
+	bool is_msg_already_used_ON_MESSAGE_(UINT msg)
+	{
+		return m_on_message.contains(msg) || is_messages_already_used_ON_MESSAGES_({msg});
+	}
+	bool is_messages_already_used_ON_MESSAGES_(const std::vector<UINT>& messages)
+	{
+		for (UINT msg : messages)
+		{
+			if (m_on_message.contains(msg))
+			{
+				return true;
+			}
+		}
+		for (const OnMessages& on_messages : m_on_messages)
+		{
+			if (on_messages.is_any_message_found(messages))
+			{
+				return true;
+			}
+		}
+		return false;
 	}
 };
 

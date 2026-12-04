@@ -55,6 +55,44 @@ public:
 		// Initialize message map.
 		m_map.ON_CONTROL(EN_CHANGE, uIDC_EDIT, [this]() { OnEnChange(); });
 
+		m_map.ON_MESSAGE(WM_GETTEXT,				[this](WPARAM w, LPARAM l) { return OnGetText(w, l); });
+		m_map.ON_MESSAGE(WM_GETTEXTLENGTH,			[this](WPARAM w, LPARAM l) { return OnGetTextLen(w, l); });
+		m_map.ON_MESSAGE(CB_GETEDITSEL,				[this](WPARAM w, LPARAM l) { return OnGetEditSelMsg(w, l); });
+		m_map.ON_MESSAGE(CB_SETEDITSEL,				[this](WPARAM w, LPARAM l) { return OnSetEditSelMsg(w, l); });
+		m_map.ON_MESSAGE(CB_LIMITTEXT,				[this](WPARAM w, LPARAM l) { return OnLimitTextMsg(w, l); });
+		m_map.ON_MESSAGE(CB_ADDSTRING,				[this](WPARAM w, LPARAM l) { return OnAddStringMsg(w, l); });
+		m_map.ON_MESSAGE(CB_INSERTSTRING,			[this](WPARAM w, LPARAM l) { return OnInsertStringMsg(w, l); });
+		m_map.ON_MESSAGE(CB_DELETESTRING,			[this](WPARAM w, LPARAM l) { return OnDeleteStringMsg(w, l); });
+		m_map.ON_MESSAGE(CB_DIR,					[this](WPARAM w, LPARAM l) { return OnNotSupportedMsg(w, l); });
+		m_map.ON_MESSAGE(CB_GETCOUNT,				[this](WPARAM w, LPARAM l) { return OnGetCountMsg(w, l); });
+		m_map.ON_MESSAGE(CB_GETCURSEL,				[this](WPARAM w, LPARAM l) { return OnGetCurSelMsg(w, l); });
+		m_map.ON_MESSAGE(CB_GETLBTEXT,				[this](WPARAM w, LPARAM l) { return OnGetLBtextMsg(w, l); });
+		m_map.ON_MESSAGE(CB_GETLBTEXTLEN,			[this](WPARAM w, LPARAM l) { return OnGetLBtextLenMsg(w, l); });
+		m_map.ON_MESSAGE(CB_RESETCONTENT,			[this](WPARAM w, LPARAM l) { return OnResetContentMsg(w, l); });
+		m_map.ON_MESSAGE(CB_SELECTSTRING,			[this](WPARAM w, LPARAM l) { return OnNotSupportedMsg(w, l); });
+		m_map.ON_MESSAGE(CB_SETCURSEL,				[this](WPARAM w, LPARAM l) { return OnSetCurSelMsg(w, l); });
+		m_map.ON_MESSAGE(CB_SHOWDROPDOWN,			[this](WPARAM w, LPARAM l) { return OnShowDropDownMsg(w, l); });
+		m_map.ON_MESSAGE(CB_GETITEMDATA,			[this](WPARAM w, LPARAM l) { return OnGetItemDataMsg(w, l); });
+		m_map.ON_MESSAGE(CB_SETITEMDATA,			[this](WPARAM w, LPARAM l) { return OnSetItemDataMsg(w, l); });
+		m_map.ON_MESSAGE(CB_GETDROPPEDCONTROLRECT,	[this](WPARAM w, LPARAM l) { return OnGetDroppedControlRectMsg(w, l); });
+		m_map.ON_MESSAGE(CB_SETITEMHEIGHT,			[this](WPARAM w, LPARAM l) { return OnSetItemHeightMsg(w, l); });
+		m_map.ON_MESSAGE(CB_GETITEMHEIGHT,			[this](WPARAM w, LPARAM l) { return OnNotSupportedMsg(w, l); });
+		m_map.ON_MESSAGE(CB_SETEXTENDEDUI,			[this](WPARAM w, LPARAM l) { return OnNotSupportedMsg(w, l); });
+		m_map.ON_MESSAGE(CB_GETEXTENDEDUI,			[this](WPARAM w, LPARAM l) { return OnNotSupportedMsg(w, l); });
+		m_map.ON_MESSAGE(CB_GETDROPPEDSTATE,		[this](WPARAM w, LPARAM l) { return OnGetDroppedStateMsg(w, l); });
+		m_map.ON_MESSAGE(CB_FINDSTRING,				[this](WPARAM w, LPARAM l) { return OnNotSupportedMsg(w, l); });
+		m_map.ON_MESSAGE(CB_FINDSTRINGEXACT,		[this](WPARAM w, LPARAM l) { return OnFindStringExactMsg(w, l); });
+		m_map.ON_MESSAGE(CB_SETLOCALE,				[this](WPARAM w, LPARAM l) { return OnNotSupportedMsg(w, l); });
+		m_map.ON_MESSAGE(CB_GETLOCALE,				[this](WPARAM w, LPARAM l) { return OnNotSupportedMsg(w, l); });
+		m_map.ON_MESSAGE(CB_GETTOPINDEX,			[this](WPARAM w, LPARAM l) { return OnNotSupportedMsg(w, l); });
+		m_map.ON_MESSAGE(CB_SETTOPINDEX,			[this](WPARAM w, LPARAM l) { return OnNotSupportedMsg(w, l); });
+		m_map.ON_MESSAGE(CB_GETHORIZONTALEXTENT,	[this](WPARAM w, LPARAM l) { return OnNotSupportedMsg(w, l); });
+		m_map.ON_MESSAGE(CB_SETHORIZONTALEXTENT,	[this](WPARAM w, LPARAM l) { return OnNotSupportedMsg(w, l); });
+		m_map.ON_MESSAGE(CB_GETDROPPEDWIDTH,		[this](WPARAM w, LPARAM l) { return OnGetDroppedWidthMsg(w, l); });
+		m_map.ON_MESSAGE(CB_SETDROPPEDWIDTH,		[this](WPARAM w, LPARAM l) { return OnSetDroppedWidthMsg(w, l); });
+		m_map.ON_MESSAGE(CB_INITSTORAGE,			[this](WPARAM w, LPARAM l) { return OnNotSupportedMsg(w, l); });
+		m_map.ON_MESSAGE(CB_GETCOMBOBOXINFO,		[this](WPARAM w, LPARAM l) { return OnGetComboBoxInfoMsg(w, l); });
+
 		m_xeUI->RegisterWindowClass(XECOMBOBOXEXWND_CLASSNAME, D2DCtrl_WndProc);
 
 		m_edit = std::make_unique<CXeScintillaEditControl>(m_xeUI);
@@ -187,51 +225,6 @@ protected:
 		}
 		_RedrawDirectly();
 		return 0;
-	}
-
-	virtual LRESULT _OnOtherMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) override
-	{
-		switch (uMsg)
-		{
-		case WM_GETTEXT:				return OnGetText(wParam, lParam);
-		case WM_GETTEXTLENGTH:			return OnGetTextLen(wParam, lParam);
-		case CB_GETEDITSEL:				return OnGetEditSelMsg(wParam, lParam);
-		case CB_SETEDITSEL:				return OnSetEditSelMsg(wParam, lParam);
-		case CB_LIMITTEXT:				return OnLimitTextMsg(wParam, lParam);
-		case CB_ADDSTRING:				return OnAddStringMsg(wParam, lParam);
-		case CB_INSERTSTRING:			return OnInsertStringMsg(wParam, lParam);
-		case CB_DELETESTRING:			return OnDeleteStringMsg(wParam, lParam);
-		case CB_DIR:					return OnNotSupportedMsg(wParam, lParam);
-		case CB_GETCOUNT:				return OnGetCountMsg(wParam, lParam);
-		case CB_GETCURSEL:				return OnGetCurSelMsg(wParam, lParam);
-		case CB_GETLBTEXT:				return OnGetLBtextMsg(wParam, lParam);
-		case CB_GETLBTEXTLEN:			return OnGetLBtextLenMsg(wParam, lParam);
-		case CB_RESETCONTENT:			return OnResetContentMsg(wParam, lParam);
-		case CB_SELECTSTRING:			return OnNotSupportedMsg(wParam, lParam);
-		case CB_SETCURSEL:				return OnSetCurSelMsg(wParam, lParam);
-		case CB_SHOWDROPDOWN:			return OnShowDropDownMsg(wParam, lParam);
-		case CB_GETITEMDATA:			return OnGetItemDataMsg(wParam, lParam);
-		case CB_SETITEMDATA:			return OnSetItemDataMsg(wParam, lParam);
-		case CB_GETDROPPEDCONTROLRECT:	return OnGetDroppedControlRectMsg(wParam, lParam);
-		case CB_SETITEMHEIGHT:			return OnSetItemHeightMsg(wParam, lParam);
-		case CB_GETITEMHEIGHT:			return OnNotSupportedMsg(wParam, lParam);
-		case CB_SETEXTENDEDUI:			return OnNotSupportedMsg(wParam, lParam);
-		case CB_GETEXTENDEDUI:			return OnNotSupportedMsg(wParam, lParam);
-		case CB_GETDROPPEDSTATE:		return OnGetDroppedStateMsg(wParam, lParam);
-		case CB_FINDSTRING:				return OnNotSupportedMsg(wParam, lParam);
-		case CB_FINDSTRINGEXACT:		return OnFindStringExactMsg(wParam, lParam);
-		case CB_SETLOCALE:				return OnNotSupportedMsg(wParam, lParam);
-		case CB_GETLOCALE:				return OnNotSupportedMsg(wParam, lParam);
-		case CB_GETTOPINDEX:			return OnNotSupportedMsg(wParam, lParam);
-		case CB_SETTOPINDEX:			return OnNotSupportedMsg(wParam, lParam);
-		case CB_GETHORIZONTALEXTENT:	return OnNotSupportedMsg(wParam, lParam);
-		case CB_SETHORIZONTALEXTENT:	return OnNotSupportedMsg(wParam, lParam);
-		case CB_GETDROPPEDWIDTH:		return OnGetDroppedWidthMsg(wParam, lParam);
-		case CB_SETDROPPEDWIDTH:		return OnSetDroppedWidthMsg(wParam, lParam);
-		case CB_INITSTORAGE:			return OnNotSupportedMsg(wParam, lParam);
-		case CB_GETCOMBOBOXINFO:		return OnGetComboBoxInfoMsg(wParam, lParam);
-		}
-		return CXeD2DCtrlBase::_OnOtherMessage(hWnd, uMsg, wParam, lParam);
 	}
 #pragma endregion Create
 

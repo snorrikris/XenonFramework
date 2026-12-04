@@ -105,6 +105,20 @@ protected:
 public:
 	CXeD2DButton(CXeUIcolorsIF* pUIcolors) : CXeD2DCtrlBase(pUIcolors)
 	{
+		m_map.ON_MESSAGE(BM_GETCHECK, [this](WPARAM w, LPARAM l) { return m_button_state; });
+		m_map.ON_MESSAGE(BM_SETCHECK, [this](WPARAM w, LPARAM l) { m_button_state = (DWORD)w; _RedrawDirectly(); return 0; });
+		m_map.ON_MESSAGE(BM_GETSTATE, [this](WPARAM w, LPARAM l) { return _OnGetState(); });
+		m_map.ON_MESSAGE(BM_SETSTATE, [this](WPARAM w, LPARAM l) { m_isHovering = (bool)w; _RedrawDirectly(); return 0; });
+		m_map.ON_MESSAGE(BM_SETSTYLE, [this](WPARAM w, LPARAM l) { XeASSERT(false);	/* Not supported (yet). */ return 0; });
+		m_map.ON_MESSAGE(BM_CLICK,    [this](WPARAM w, LPARAM l) { XeASSERT(false);	/* Not supported (yet). */ return 0; });
+		m_map.ON_MESSAGE(BM_GETIMAGE, [this](WPARAM w, LPARAM l) { return (LRESULT)m_imagePID; });
+		m_map.ON_MESSAGE(BM_SETIMAGE, [this](WPARAM w, LPARAM l) { return _OnSetImage(w, l); });
+		m_map.ON_MESSAGES({
+				BM_SETDONTCLICK, BCM_GETIDEALSIZE, BCM_GETIMAGELIST, BCM_GETNOTE, BCM_GETNOTELENGTH, BCM_GETSPLITINFO,
+				BCM_GETTEXTMARGIN, BCM_SETDROPDOWNSTATE, BCM_SETIMAGELIST, BCM_SETNOTE, BCM_SETSHIELD, BCM_SETSPLITINFO,
+				BCM_SETTEXTMARGIN },
+				[this](UINT msg, WPARAM w, LPARAM l) { XeASSERT(false); /* Not supported (yet). */ return 0; });
+
 		m_xeUI->RegisterWindowClass(XED2DBUTTONWND_CLASSNAME, D2DCtrl_WndProc, 0 /* no class style - don't want double click */);
 	}
 	//virtual ~CXeD2DButton() {}
@@ -541,63 +555,6 @@ protected:
 
 #pragma region MessageHandlers
 protected:
-	virtual LRESULT _OnOtherMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) override
-	{
-		if ((uMsg >= BM_GETCHECK && uMsg <= BM_SETDONTCLICK)
-				|| (uMsg >= BCM_GETIDEALSIZE && uMsg <= BCM_SETSHIELD))
-		{
-			return _OnButtonControlMessage(uMsg, wParam, lParam);
-		}
-		return CXeD2DCtrlBase::_OnOtherMessage(hWnd, uMsg, wParam, lParam);
-	}
-
-	LRESULT _OnButtonControlMessage(UINT uMsg, WPARAM wParam, LPARAM lParam)
-	{
-		switch (uMsg)
-		{
-		case BM_GETCHECK:
-			return m_button_state;
-		case BM_SETCHECK    :
-			m_button_state = (DWORD)wParam;
-			_RedrawDirectly();
-			break;
-		case BM_GETSTATE:
-			return _OnGetState();
-		case BM_SETSTATE:
-			m_isHovering = (bool)wParam;
-			_RedrawDirectly();
-			break;
-		case BM_SETSTYLE:
-			XeASSERT(false);	// Not supported (yet).
-			break;
-		case BM_CLICK:
-			XeASSERT(false);	// Not supported (yet).
-			break;
-		case BM_GETIMAGE:
-			return (LRESULT)m_imagePID;
-		case BM_SETIMAGE:
-			return _OnSetImage(wParam, lParam);
-		case BM_SETDONTCLICK:
-			break;
-
-		case BCM_GETIDEALSIZE:
-		case BCM_GETIMAGELIST:
-		case BCM_GETNOTE:
-		case BCM_GETNOTELENGTH:
-		case BCM_GETSPLITINFO:
-		case BCM_GETTEXTMARGIN:
-		case BCM_SETDROPDOWNSTATE:
-		case BCM_SETIMAGELIST:
-		case BCM_SETNOTE:
-		case BCM_SETSHIELD:
-		case BCM_SETSPLITINFO:
-		case BCM_SETTEXTMARGIN:
-			XeASSERT(false);	// Not supported (yet).
-			break;
-		}
-		return 0;
-	}
-
 	LRESULT _OnGetState()
 	{
 		bool hasFocus = ::GetFocus() == Hwnd();

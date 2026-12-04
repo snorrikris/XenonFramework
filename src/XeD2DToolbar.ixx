@@ -62,6 +62,16 @@ protected:
 public:
 	CXeD2DToolbar(CXeUIcolorsIF* pUIcolors) : CXeD2DWndBase(pUIcolors)
 	{
+		m_map.ON_MESSAGE(WMU_SHOW_TOP_LEVEL_MENU_ITEM, [this](WPARAM w, LPARAM l)
+				{
+					int nIdx = (int)w;
+					if (nIdx < m_itemlist.size())
+					{
+						_ShowTopLevelMenuItem(nIdx);
+					}
+					return 0;
+				});
+
 		m_xeUI->RegisterWindowClass(XED2DTOOLBARWND_CLASSNAME, D2DCtrl_WndProc, CS_DBLCLKS | CS_HREDRAW | CS_VREDRAW);
 	}
 	//virtual ~CXeD2DToolbar() {}
@@ -638,24 +648,6 @@ protected:
 
 #pragma region MessageHandlers
 protected:
-	virtual LRESULT _OnOtherMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) override
-	{
-		if (uMsg == WMU_SHOW_TOP_LEVEL_MENU_ITEM)
-		{
-			int nIdx = (int)wParam;
-			if (nIdx < m_itemlist.size())
-			{
-				_ShowTopLevelMenuItem(nIdx);
-			}
-		}
-		//if ((uMsg >= BM_GETCHECK && uMsg <= BM_SETDONTCLICK)
-		//	|| (uMsg >= BCM_GETIDEALSIZE && uMsg <= BCM_SETSHIELD))
-		//{
-		//	return _OnButtonControlMessage(uMsg, wParam, lParam);
-		//}
-		return CXeD2DWndBase::_OnOtherMessage(hWnd, uMsg, wParam, lParam);
-	}
-
 	virtual LRESULT _OnWmCommand(WORD wSource, WORD wID, HWND sender) override
 	{
 		const XETBItem* pItem = _GetItemFromCmdID(wID);

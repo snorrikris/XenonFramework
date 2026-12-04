@@ -222,6 +222,33 @@ public:
 #pragma region Create
 	CXeListBoxExCommon(CXeUIcolorsIF* pUIcolors) : CXeD2DCtrlBase(pUIcolors)
 	{
+		m_map.ON_MESSAGE(LB_RESETCONTENT,		[this](WPARAM w, LPARAM l) { return OnResetContentMsg(w, l); });
+		m_map.ON_MESSAGE(LB_GETCOUNT,			[this](WPARAM w, LPARAM l) { return OnGetCountMsg(w, l); });
+		m_map.ON_MESSAGE(LB_GETCURSEL,			[this](WPARAM w, LPARAM l) { return OnGetCurSelMsg(w, l); });
+		m_map.ON_MESSAGE(LB_SETCURSEL,			[this](WPARAM w, LPARAM l) { return OnSetCurSelMsg(w, l); });
+		m_map.ON_MESSAGE(LB_GETTOPINDEX,		[this](WPARAM w, LPARAM l) { return OnGetTopIdxMsg(w, l); });
+		m_map.ON_MESSAGE(LB_ADDSTRING,			[this](WPARAM w, LPARAM l) { return OnAddStringMsg(w, l); });
+		m_map.ON_MESSAGE(LB_SETITEMDATA,		[this](WPARAM w, LPARAM l) { return OnSetItemDataMsg(w, l); });
+		m_map.ON_MESSAGE(LB_GETITEMDATA,		[this](WPARAM w, LPARAM l) { return OnGetItemDataMsg(w, l); });
+		m_map.ON_MESSAGE(LB_GETSEL,				[this](WPARAM w, LPARAM l) { return OnGetSelMsg(w, l); });
+		m_map.ON_MESSAGE(LB_GETSELCOUNT,		[this](WPARAM w, LPARAM l) { return OnGetSelCountMsg(w, l); });
+		m_map.ON_MESSAGE(LB_GETTEXT,			[this](WPARAM w, LPARAM l) { return OnGetTextMsg(w, l); });
+		m_map.ON_MESSAGE(LB_GETTEXTLEN,			[this](WPARAM w, LPARAM l) { return OnGetTextLenMsg(w, l); });
+		m_map.ON_MESSAGE(LB_DELETESTRING,		[this](WPARAM w, LPARAM l) { return OnDeleteStringMsg(w, l); });
+		m_map.ON_MESSAGE(LB_INSERTSTRING,		[this](WPARAM w, LPARAM l) { return OnInsertStringMsg(w, l); });
+		m_map.ON_MESSAGE(LB_ITEMFROMPOINT,		[this](WPARAM w, LPARAM l) { return OnItemFromPointMsg(w, l); });
+		m_map.ON_MESSAGE(LB_SELECTSTRING,		[this](WPARAM w, LPARAM l) { return OnSelectStringMsg(w, l); });
+		m_map.ON_MESSAGE(LB_SETSEL,				[this](WPARAM w, LPARAM l) { return OnSetSelMsg(w, l); });
+		m_map.ON_MESSAGE(LB_SETTOPINDEX,		[this](WPARAM w, LPARAM l) { return OnSetTopIndexMsg(w, l); });
+		m_map.ON_MESSAGE(LB_FINDSTRING,			[this](WPARAM w, LPARAM l) { return OnFindStringMsg(w, l); });
+		m_map.ON_MESSAGE(LB_FINDSTRINGEXACT,	[this](WPARAM w, LPARAM l) { return OnFindStringExactMsg(w, l); });
+		m_map.ON_MESSAGES({
+				LB_ADDFILE, LB_DIR, LB_GETANCHORINDEX, LB_GETCARETINDEX, LB_GETHORIZONTALEXTENT, LB_GETITEMHEIGHT,
+				LB_GETITEMRECT, LB_GETLISTBOXINFO, LB_GETLOCALE, LB_GETSELITEMS, LB_INITSTORAGE, LB_SELITEMRANGE,
+				LB_SELITEMRANGEEX, LB_SETANCHORINDEX, LB_SETCARETINDEX, LB_SETCOLUMNWIDTH, LB_SETCOUNT,
+				LB_SETHORIZONTALEXTENT, LB_SETITEMHEIGHT, LB_SETLOCALE, LB_SETTABSTOPS },
+				[this](UINT msg, WPARAM w, LPARAM l) { return OnNotSupportedMsg(w, l); });
+			
 		InitializeListbox(LBType::Normal);
 	}
 	virtual ~CXeListBoxExCommon() {}
@@ -274,15 +301,6 @@ protected:
 		_Update_cx_max(0xFFFFFFFF);
 	}
 
-	virtual LRESULT _OnOtherMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) override
-	{
-		if (uMsg >= LB_ADDSTRING && uMsg <= LB_MSGMAX)
-		{
-			return _ProcessListBoxMessage(hWnd, uMsg, wParam, lParam);
-		}
-		return CXeD2DWndBase::_OnOtherMessage(hWnd, uMsg, wParam, lParam);
-	}
-
 	// WM_TIMER
 	virtual LRESULT _OnTimer(WPARAM wParam, LPARAM lParam)
 	{
@@ -298,55 +316,6 @@ protected:
 			::KillTimer(Hwnd(), TIMER_HOVER_ID);
 		}
 		return CXeD2DWndBase::_OnTimer(wParam, lParam);
-	}
-
-	LRESULT _ProcessListBoxMessage(HWND hWnd, UINT uiMsg, WPARAM wParam, LPARAM lParam)
-	{
-		switch (uiMsg)
-		{
-		case LB_RESETCONTENT:			return OnResetContentMsg(wParam, lParam);
-		case LB_GETCOUNT:				return OnGetCountMsg(wParam, lParam);
-		case LB_GETCURSEL:				return OnGetCurSelMsg(wParam, lParam);
-		case LB_SETCURSEL:				return OnSetCurSelMsg(wParam, lParam);
-		case LB_GETTOPINDEX:			return OnGetTopIdxMsg(wParam, lParam);
-		case LB_ADDSTRING:				return OnAddStringMsg(wParam, lParam);
-		case LB_SETITEMDATA:			return OnSetItemDataMsg(wParam, lParam);
-		case LB_GETITEMDATA:			return OnGetItemDataMsg(wParam, lParam);
-		case LB_GETSEL:					return OnGetSelMsg(wParam, lParam);
-		case LB_GETSELCOUNT:			return OnGetSelCountMsg(wParam, lParam);
-		case LB_GETTEXT:				return OnGetTextMsg(wParam, lParam);
-		case LB_GETTEXTLEN:				return OnGetTextLenMsg(wParam, lParam);
-		case LB_DELETESTRING:			return OnDeleteStringMsg(wParam, lParam);
-		case LB_INSERTSTRING:			return OnInsertStringMsg(wParam, lParam);
-		case LB_ITEMFROMPOINT:			return OnItemFromPointMsg(wParam, lParam);
-		case LB_SELECTSTRING:			return OnSelectStringMsg(wParam, lParam);
-		case LB_SETSEL:					return OnSetSelMsg(wParam, lParam);
-		case LB_SETTOPINDEX:			return OnSetTopIndexMsg(wParam, lParam);
-		case LB_FINDSTRING:				return OnFindStringMsg(wParam, lParam);
-		case LB_FINDSTRINGEXACT:		return OnFindStringExactMsg(wParam, lParam);
-		case LB_ADDFILE:				return OnNotSupportedMsg(wParam, lParam);
-		case LB_DIR:					return OnNotSupportedMsg(wParam, lParam);
-		case LB_GETANCHORINDEX:			return OnNotSupportedMsg(wParam, lParam);
-		case LB_GETCARETINDEX:			return OnNotSupportedMsg(wParam, lParam);
-		case LB_GETHORIZONTALEXTENT:	return OnNotSupportedMsg(wParam, lParam);
-		case LB_GETITEMHEIGHT:			return OnNotSupportedMsg(wParam, lParam);
-		case LB_GETITEMRECT:			return OnNotSupportedMsg(wParam, lParam);
-		case LB_GETLISTBOXINFO:			return OnNotSupportedMsg(wParam, lParam);
-		case LB_GETLOCALE:				return OnNotSupportedMsg(wParam, lParam);
-		case LB_GETSELITEMS:			return OnNotSupportedMsg(wParam, lParam);
-		case LB_INITSTORAGE:			return OnNotSupportedMsg(wParam, lParam);
-		case LB_SELITEMRANGE:			return OnNotSupportedMsg(wParam, lParam);
-		case LB_SELITEMRANGEEX:			return OnNotSupportedMsg(wParam, lParam);
-		case LB_SETANCHORINDEX:			return OnNotSupportedMsg(wParam, lParam);
-		case LB_SETCARETINDEX:			return OnNotSupportedMsg(wParam, lParam);
-		case LB_SETCOLUMNWIDTH:			return OnNotSupportedMsg(wParam, lParam);
-		case LB_SETCOUNT:				return OnNotSupportedMsg(wParam, lParam);
-		case LB_SETHORIZONTALEXTENT:	return OnNotSupportedMsg(wParam, lParam);
-		case LB_SETITEMHEIGHT:			return OnNotSupportedMsg(wParam, lParam);
-		case LB_SETLOCALE:				return OnNotSupportedMsg(wParam, lParam);
-		case LB_SETTABSTOPS:			return OnNotSupportedMsg(wParam, lParam);
-		}
-		return ::DefWindowProc(hWnd, uiMsg, wParam, lParam);
 	}
 
 	virtual LRESULT _OnDestroy() override

@@ -389,6 +389,10 @@ public:
 		case WM_PAINT:
 			return _OnWmPaint(hWnd);
 		}
+		if (m_map.handle_ON_MESSAGE(uMsg, wParam, lParam, &result))
+		{
+			return result;
+		}
 		return _OnOtherMessage(hWnd, uMsg, wParam, lParam);
 	}
 

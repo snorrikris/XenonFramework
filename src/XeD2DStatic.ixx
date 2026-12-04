@@ -262,11 +262,6 @@ protected:
 
 #pragma region MessageHandlers
 protected:
-	virtual LRESULT _OnOtherMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) override
-	{
-		return CXeD2DCtrlBase::_OnOtherMessage(hWnd, uMsg, wParam, lParam);
-	}
-
 	virtual LRESULT _OnSize(HWND hWnd, WPARAM wParam, LPARAM lParam) override
 	{
 		if (m_textLayout.Get())

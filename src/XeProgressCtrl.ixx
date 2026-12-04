@@ -31,6 +31,24 @@ public:
 
 	bool Create(DWORD dwStyle, DWORD dwExStyle, const CRect& rect, HWND hParentWnd, UINT nID, const wchar_t* tooltip)
 	{
+		m_map.ON_MESSAGE(PBM_SETPOS, [this](WPARAM w, LPARAM l)
+				{
+					m_pos = (int)w;
+					return 0;
+				});
+		m_map.ON_MESSAGE(PBM_SETRANGE32, [this](WPARAM w, LPARAM l)
+				{
+					m_min = (int)w;
+					m_max = (int)l;
+					return 0;
+				});
+		m_map.ON_MESSAGE(PBM_SETRANGE, [this](WPARAM w, LPARAM l)
+				{
+					m_min = (int)((short)LOWORD(l));
+					m_max = (int)((short)HIWORD(l));
+					return 0;
+				});
+
 		XeASSERT(hParentWnd);
 		if (!::IsWindow(hParentWnd))
 		{
@@ -97,28 +115,6 @@ public:
 	}
 
 protected:
-	virtual LRESULT _OnOtherMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) override
-	{
-		if (uMsg == PBM_SETPOS)
-		{
-			m_pos = (int)wParam;
-			return 0;
-		}
-		else if (uMsg == PBM_SETRANGE32)
-		{
-			m_min = (int)wParam;
-			m_max = (int)lParam;
-			return 0;
-		}
-		else if (uMsg == PBM_SETRANGE)
-		{
-			m_min = (int)((short)LOWORD(lParam));
-			m_max = (int)((short)HIWORD(lParam));
-			return 0;
-		}
-		return CXeD2DCtrlBase::_OnOtherMessage(hWnd, uMsg, wParam, lParam);
-	}
-
 	virtual void _OnDPIchangeForControl(const XeDPI& old_dpi) override
 	{
 		_RedrawDirectly();

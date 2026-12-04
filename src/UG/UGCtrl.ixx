@@ -801,11 +801,6 @@ Message Map
 ****************************************************/
 //const UINT ugmsg_FindDialog = RegisterWindowMessage(FINDMSGSTRING);
 
-virtual LRESULT _OnOtherMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) override
-{
-	return CXeD2DWndBase::_OnOtherMessage(hWnd, uMsg, wParam, lParam);
-}
-
 //BEGIN_MESSAGE_MAP(CUGCtrl, CWnd)
 //	//{{AFX_MSG_MAP(CUGCtrl)
 //	ON_WM_SIZE()

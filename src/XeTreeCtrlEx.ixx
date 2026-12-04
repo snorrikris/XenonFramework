@@ -491,6 +491,24 @@ protected:
 public:
 	CXeTreeCtrlEx(CXeUIcolorsIF* pUIcolors) : CXeD2DCtrlBase(pUIcolors)
 	{
+		m_map.ON_MESSAGE(TVM_DELETEITEM,	[this](WPARAM w, LPARAM l) { return OnDeleteItemMsg(w, l); });
+		m_map.ON_MESSAGE(TVM_EXPAND,		[this](WPARAM w, LPARAM l) { return OnExpandMsg(w, l); });
+		m_map.ON_MESSAGE(TVM_GETCOUNT,		[this](WPARAM w, LPARAM l) { return OnGetCountMsg(w, l); });
+		m_map.ON_MESSAGE(TVM_GETITEM,		[this](WPARAM w, LPARAM l) { return OnGetItemMsg(w, l); });
+		m_map.ON_MESSAGE(TVM_GETNEXTITEM,	[this](WPARAM w, LPARAM l) { return OnGetNextItemMsg(w, l); });
+		m_map.ON_MESSAGE(TVM_INSERTITEM,	[this](WPARAM w, LPARAM l) { return OnInsertItemMsg(w, l); });
+		m_map.ON_MESSAGES({
+				TVM_CREATEDRAGIMAGE, TVM_EDITLABEL, TVM_ENDEDITLABELNOW, TVM_ENSUREVISIBLE, TVM_GETBKCOLOR,
+				TVM_GETEDITCONTROL, TVM_GETEXTENDEDSTYLE, TVM_GETIMAGELIST, TVM_GETINDENT, TVM_GETINSERTMARKCOLOR,
+				TVM_GETISEARCHSTRING, TVM_GETITEMHEIGHT, TVM_GETITEMPARTRECT, TVM_GETITEMRECT, TVM_GETITEMSTATE,
+				TVM_GETLINECOLOR, TVM_GETSCROLLTIME, TVM_GETSELECTEDCOUNT, TVM_GETTEXTCOLOR, TVM_GETTOOLTIPS,
+				TVM_GETUNICODEFORMAT, TVM_GETVISIBLECOUNT, TVM_HITTEST, TVM_MAPACCIDTOHTREEITEM, TVM_MAPHTREEITEMTOACCID,
+				TVM_SELECTITEM, TVM_SETAUTOSCROLLINFO, TVM_SETBKCOLOR, TVM_SETBORDER, TVM_SETEXTENDEDSTYLE, TVM_SETHOT,
+				TVM_SETIMAGELIST, TVM_SETINDENT, TVM_SETINSERTMARK, TVM_SETINSERTMARKCOLOR, TVM_SETITEM, TVM_SETITEMHEIGHT,
+				TVM_SETLINECOLOR, TVM_SETSCROLLTIME, TVM_SETTEXTCOLOR, TVM_SETTOOLTIPS, TVM_SETUNICODEFORMAT,
+				TVM_SHOWINFOTIP, TVM_SORTCHILDREN, TVM_SORTCHILDRENCB },
+				[this](UINT msg, WPARAM w, LPARAM l) { return OnNotSupportedMsg(w, l); });
+			
 		m_xeUI->RegisterWindowClass(XETREECTRLEXWND_CLASSNAME, D2DCtrl_WndProc);
 		m_cxSysSbV = ::GetSystemMetrics(SM_CXVSCROLL);
 		m_cySysSbH = ::GetSystemMetrics(SM_CYHSCROLL);
@@ -531,15 +549,6 @@ public:
 
 #pragma region Misc
 protected:
-	virtual LRESULT _OnOtherMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) override
-	{
-		if (uMsg >= TV_FIRST && uMsg < HDM_FIRST)
-		{
-			return _OnTreeControlMessage(hWnd, uMsg, wParam, lParam);
-		}
-		return CXeD2DWndBase::_OnOtherMessage(hWnd, uMsg, wParam, lParam);
-	}
-
 	// WM_SIZE message handler.
 	virtual LRESULT _OnSize(HWND hWnd, WPARAM wParam, LPARAM lParam) override
 	{
@@ -1500,67 +1509,6 @@ protected:
 
 #pragma region TreeCtrl_message_handlers
 protected:
-	LRESULT _OnTreeControlMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
-	{
-		switch (uMsg)
-		{
-		case TVM_DELETEITEM:			return OnDeleteItemMsg(wParam, lParam);
-		case TVM_EXPAND:				return OnExpandMsg(wParam, lParam);
-		case TVM_GETCOUNT:				return OnGetCountMsg(wParam, lParam);
-		case TVM_GETITEM:				return OnGetItemMsg(wParam, lParam);
-		case TVM_GETNEXTITEM:			return OnGetNextItemMsg(wParam, lParam);
-		case TVM_INSERTITEM:			return OnInsertItemMsg(wParam, lParam);
-		case TVM_CREATEDRAGIMAGE:		
-		case TVM_EDITLABEL:				
-		case TVM_ENDEDITLABELNOW:		
-		case TVM_ENSUREVISIBLE:			
-		case TVM_GETBKCOLOR:			
-		case TVM_GETEDITCONTROL:		
-		case TVM_GETEXTENDEDSTYLE:		
-		case TVM_GETIMAGELIST:			
-		case TVM_GETINDENT:				
-		case TVM_GETINSERTMARKCOLOR:	
-		case TVM_GETISEARCHSTRING:		
-		case TVM_GETITEMHEIGHT:			
-		case TVM_GETITEMPARTRECT:		
-		case TVM_GETITEMRECT:			
-		case TVM_GETITEMSTATE:			
-		case TVM_GETLINECOLOR:			
-		case TVM_GETSCROLLTIME:			
-		case TVM_GETSELECTEDCOUNT:		
-		case TVM_GETTEXTCOLOR:			
-		case TVM_GETTOOLTIPS:			
-		case TVM_GETUNICODEFORMAT:		
-		case TVM_GETVISIBLECOUNT:		
-		case TVM_HITTEST:				
-		case TVM_MAPACCIDTOHTREEITEM:	
-		case TVM_MAPHTREEITEMTOACCID:	
-		case TVM_SELECTITEM:			
-		case TVM_SETAUTOSCROLLINFO:		
-		case TVM_SETBKCOLOR:			
-		case TVM_SETBORDER:				
-		case TVM_SETEXTENDEDSTYLE:		
-		case TVM_SETHOT:				
-		case TVM_SETIMAGELIST:			
-		case TVM_SETINDENT:				
-		case TVM_SETINSERTMARK:			
-		case TVM_SETINSERTMARKCOLOR:	
-		case TVM_SETITEM:				
-		case TVM_SETITEMHEIGHT:			
-		case TVM_SETLINECOLOR:			
-		case TVM_SETSCROLLTIME:			
-		case TVM_SETTEXTCOLOR:			
-		case TVM_SETTOOLTIPS:			
-		case TVM_SETUNICODEFORMAT:		
-		case TVM_SHOWINFOTIP:			
-		case TVM_SORTCHILDREN:			
-		case TVM_SORTCHILDRENCB:		
-			return OnNotSupportedMsg(wParam, lParam);
-		}
-		XeASSERT(FALSE);	// Unknown tree message - need to add support?
-		return 0;
-	}
-
 	/* Inserts a new item in a tree-view control.
 	You can send this message explicitly or by using the TreeView_InsertItem macro.
 	Parameters:

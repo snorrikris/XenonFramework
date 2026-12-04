@@ -328,6 +328,16 @@ public:
 
 	CXeScrollBarBase32_64(CXeUIcolorsIF* pUIcolors) : CXeD2DCtrlBase(pUIcolors)
 	{
+		m_map.ON_MESSAGE(SBM_ENABLE_ARROWS,		[this](WPARAM w, LPARAM l) { return OnSbmEnableArrows(w, l); });
+		m_map.ON_MESSAGE(SBM_GETPOS,			[this](WPARAM w, LPARAM l) { return OnSbmGetPos(w, l); });
+		m_map.ON_MESSAGE(SBM_GETRANGE,			[this](WPARAM w, LPARAM l) { return OnSbmGetRange(w, l); });
+		m_map.ON_MESSAGE(SBM_GETSCROLLBARINFO,	[this](WPARAM w, LPARAM l) { return OnSbmGetScrollBarInfo(w, l); });
+		m_map.ON_MESSAGE(SBM_GETSCROLLINFO,		[this](WPARAM w, LPARAM l) { return OnSbmGetScrollInfo(w, l); });
+		m_map.ON_MESSAGE(SBM_SETPOS,			[this](WPARAM w, LPARAM l) { return OnSbmSetPos(w, l); });
+		m_map.ON_MESSAGE(SBM_SETRANGE,			[this](WPARAM w, LPARAM l) { return OnSbmSetRange(w, l); });
+		m_map.ON_MESSAGE(SBM_SETRANGEREDRAW,	[this](WPARAM w, LPARAM l) { return OnSbmSetRangeRedraw(w, l); });
+		m_map.ON_MESSAGE(SBM_SETSCROLLINFO,		[this](WPARAM w, LPARAM l) { return OnSbmSetScrollInfo(w, l); });
+
 		m_hParent = 0;
 		m_bEnabled = m_bHorizontal = m_bDrawGripper = TRUE;
 		m_bHasFocus = FALSE;
@@ -490,25 +500,6 @@ protected:
 	// xyOfs = x or y offset into channel area.
 	// Return true if processed else false.
 	virtual bool OnLeftShiftClick(int xyOfs) { return false; }
-
-	///////////////////////////////////////////////////////////////////////////
-	// Message map functions
-	virtual LRESULT _OnOtherMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) override
-	{
-		switch (uMsg)
-		{
-			case SBM_ENABLE_ARROWS:		return OnSbmEnableArrows(wParam, lParam);
-			case SBM_GETPOS:			return OnSbmGetPos(wParam, lParam);
-			case SBM_GETRANGE:			return OnSbmGetRange(wParam, lParam);
-			case SBM_GETSCROLLBARINFO:	return OnSbmGetScrollBarInfo(wParam, lParam);
-			case SBM_GETSCROLLINFO:		return OnSbmGetScrollInfo(wParam, lParam);
-			case SBM_SETPOS:			return OnSbmSetPos(wParam, lParam);
-			case SBM_SETRANGE:			return OnSbmSetRange(wParam, lParam);
-			case SBM_SETRANGEREDRAW:	return OnSbmSetRangeRedraw(wParam, lParam);
-			case SBM_SETSCROLLINFO:		return OnSbmSetScrollInfo(wParam, lParam);
-		}
-		return CXeD2DCtrlBase::_OnOtherMessage(hWnd, uMsg, wParam, lParam);
-	}
 
 	virtual LRESULT _OnWmCommand(WORD wSource, WORD wID, HWND sender) override
 	{

@@ -216,6 +216,11 @@ protected:
 public:
 	CXeScintillaEditControl(CXeUIcolorsIF* pUIcolors) : CXeD2DCtrlBase(pUIcolors)
 	{
+		m_map.ON_MESSAGE(WM_GETTEXT,			[this](WPARAM w, LPARAM l) { return _OnGetText(w, l); });
+		m_map.ON_MESSAGE(WM_GETTEXTLENGTH,		[this](WPARAM w, LPARAM l) { return _OnGetTextLength(); });
+		m_map.ON_MESSAGE(WMU_SCI_SETSCROLLINFO,	[this](WPARAM w, LPARAM l) { return _OnSciSetScrollInfo(w, l); });
+		m_map.ON_MESSAGE(WMU_SCI_GETSCROLLINFO, [this](WPARAM w, LPARAM l) { return _OnSciGetScrollInfo(w, l); });
+
 		if (!m_xeUI->RegisterWindowClass(XESCINTILLAEDITCONTROLWND_CLASSNAME, D2DCtrl_WndProc))
 		{
 			XeASSERT(FALSE);
@@ -348,22 +353,6 @@ public:
 	}
 
 protected:
-	virtual LRESULT _OnOtherMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) override
-	{
-		switch (uMsg)
-		{
-		case WM_GETTEXT:
-			return _OnGetText(wParam, lParam);
-		case WM_GETTEXTLENGTH:
-			return _OnGetTextLength();
-		case WMU_SCI_SETSCROLLINFO:
-			return _OnSciSetScrollInfo(wParam, lParam);
-		case WMU_SCI_GETSCROLLINFO:
-			return _OnSciGetScrollInfo(wParam, lParam);
-		}
-		return CXeD2DCtrlBase::_OnOtherMessage(hWnd, uMsg, wParam, lParam);
-	}
-
 	virtual LRESULT _OnWmCommand(WORD wSource, WORD wID, HWND sender) override
 	{
 		if (sender == m_hSciEdWnd)

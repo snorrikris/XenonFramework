@@ -123,11 +123,6 @@ public:
 	}
 
 protected:
-	virtual LRESULT _OnOtherMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) override
-	{
-		return CXeD2DWndBase::_OnOtherMessage(hWnd, uMsg, wParam, lParam);
-	}
-
 	virtual LRESULT _OnNotify_NeedTooltip(NM_PPTOOLTIP_NEED_TT* pNeedTT) override
 	{
 		XeASSERT(pNeedTT);

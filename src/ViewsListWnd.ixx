@@ -189,11 +189,6 @@ protected:
 		return 0;
 	}
 
-	virtual LRESULT _OnOtherMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) override
-	{
-		return CXeD2DWndBase::_OnOtherMessage(hWnd, uMsg, wParam, lParam);
-	}
-
 	virtual LRESULT _OnNcDestroy(HWND hwnd, WPARAM wParam, LPARAM lParam) override
 	{
 		LRESULT lResult = CXeD2DWndBase::_OnNcDestroy(hwnd, wParam, lParam);
